@@ -1,0 +1,1934 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DBGA 공급업체 Portal</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>:root{
+  --pri:#0E8C7B; --pri-d:#0A6F61; --pri-l:#E6F4F1; --pri-ll:#F2FAF8;
+  --acc:#F08A24; --acc-l:#FFF3E6;
+  --bg:#F4F6F8; --card:#fff; --line:#E3E8EC; --line2:#EEF1F4;
+  --tx:#1D2730; --tx2:#55626E; --tx3:#8A96A1;
+  --red:#D9433B; --red-l:#FDECEB; --blue:#2F6FDB; --blue-l:#EAF1FD;
+  --pur:#7B55C7; --pur-l:#F1ECFB; --grn:#1E9E5A; --grn-l:#E7F6EE;
+  --org:#D9771E; --org-l:#FDF1E4; --gry:#6B7680; --gry-l:#EEF1F3;
+  --r:10px; --sh:0 1px 2px rgba(16,30,40,.06),0 2px 8px rgba(16,30,40,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:13.5px;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri);text-decoration:none;cursor:pointer}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* ---------- shell ---------- */
+.hd{position:fixed;inset:0 0 auto 0;height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 18px;z-index:40}
+.logo{font-weight:800;letter-spacing:.2px;font-size:17px;color:#1C2B36;display:flex;align-items:center;gap:0;cursor:pointer;user-select:none}
+.logo b{color:var(--pri)} .logo i{font-style:normal;color:var(--acc)}
+.badge-dbga{border:1.5px solid var(--acc);color:var(--acc);font-weight:800;font-size:11px;border-radius:999px;padding:2px 10px;margin-left:8px}
+.pill{background:var(--pri-l);color:var(--pri-d);font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.pill.co{background:#fff;border:1.5px solid var(--pri);display:flex;gap:6px;align-items:center}
+.hd .sp{flex:1}
+.hbtn{position:relative;border:0;background:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--tx2)}
+.hbtn:hover{background:var(--line2)}
+.hbtn .dot{position:absolute;top:3px;right:2px;background:var(--acc);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
+.um{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 8px;border-radius:10px;position:relative}
+.um:hover{background:var(--line2)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.um .nm{font-weight:700;font-size:13px;line-height:1.1}.um .rl{font-size:11px;color:var(--tx3)}
+.drop{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(16,30,40,.14);min-width:180px;padding:6px;z-index:60}
+.drop a,.drop button{display:flex;width:100%;gap:8px;align-items:center;padding:9px 10px;border-radius:8px;color:var(--tx);background:none;border:0;cursor:pointer;text-align:left}
+.drop a:hover,.drop button:hover{background:var(--line2)}
+.drop hr{border:0;border-top:1px solid var(--line2);margin:4px 0}
+.noti{width:360px;max-height:480px;overflow:auto;padding:0}
+.noti .nh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2);font-weight:700}
+.noti .ni{display:block;padding:11px 14px;border-bottom:1px solid var(--line2);cursor:pointer;color:var(--tx)}
+.noti .ni:hover{background:var(--pri-ll)} .noti .ni.new{background:#FFFBF5}
+.noti .ni .t{font-weight:600;font-size:13px}.noti .ni .s{font-size:12px;color:var(--tx3);margin-top:2px}
+.sb{position:fixed;top:58px;bottom:0;left:0;width:216px;background:#fff;border-right:1px solid var(--line);padding:14px 10px;overflow:auto;z-index:30;display:flex;flex-direction:column}
+.sb .g{margin-bottom:4px}
+.sb .gh{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;font-weight:700;color:var(--tx);cursor:pointer;font-size:13.5px}
+.sb .gh:hover{background:var(--line2)}
+.sb .gh.on{background:var(--pri-l);color:var(--pri-d)}
+.sb .it{display:block;padding:6px 12px 6px 37px;color:var(--tx2);font-size:12.8px;border-radius:8px;cursor:pointer;position:relative}
+.sb .it:before{content:"·";position:absolute;left:27px;color:var(--tx3)}
+.sb .it:hover{background:var(--line2)} .sb .it.on{color:var(--pri-d);font-weight:700}
+.sb .it .star{color:var(--acc);font-weight:800;margin-left:2px}
+.sb .help{margin-top:auto;padding:10px 12px;color:var(--tx3);font-size:12.5px;display:flex;gap:8px;align-items:center}
+.main{margin-left:216px;padding:78px 28px 40px;min-height:100vh}
+.crumb{font-size:12px;color:var(--tx3);margin-bottom:6px}
+.crumb span+span:before{content:"›";margin:0 6px;color:#B7C0C8}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.ph h1{font-size:22px;margin:0 0 4px;font-weight:800;letter-spacing:-.3px}
+.ph .sub{color:var(--tx2);font-size:13px}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* ---------- basic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card.p{padding:18px 20px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;display:flex;gap:6px}
+.sec+.sec{margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--tx);font-size:13px}
+.btn:hover{background:var(--line2)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri-d)}
+.btn.out{border-color:var(--pri);color:var(--pri-d)}.btn.out:hover{background:var(--pri-ll)}
+.btn.dan{border-color:#F2C3C0;color:var(--red)}.btn.dan:hover{background:var(--red-l)}
+.btn.dan.f{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:7px}
+.btn.xs{height:24px;padding:0 8px;font-size:11.5px;border-radius:6px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap;background:var(--gry-l);color:var(--gry)}
+.chip.g{background:var(--grn-l);color:var(--grn)}.chip.o{background:var(--org-l);color:var(--org)}
+.chip.r{background:var(--red-l);color:var(--red)}.chip.b{background:var(--blue-l);color:var(--blue)}
+.chip.p{background:var(--pur-l);color:var(--pur)}.chip.t{background:var(--pri-l);color:var(--pri-d)}
+.chip.ln{background:#fff;border:1px solid var(--line);color:var(--tx2)}
+.mut{color:var(--tx3)} .tx2{color:var(--tx2)} .b{font-weight:700} .r{text-align:right} .c{text-align:center}
+.red{color:var(--red)} .grn{color:var(--grn)} .pri{color:var(--pri-d)}
+.row{display:flex;gap:10px;align-items:center}.row.w{flex-wrap:wrap}.row.sb2{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}
+.note{background:var(--pri-ll);border:1px solid #D3ECE7;color:var(--pri-d);border-radius:9px;padding:10px 12px;font-size:12.5px}
+.note.o{background:var(--acc-l);border-color:#F8DDBE;color:#9A5410}
+.note.r{background:var(--red-l);border-color:#F5CBC8;color:#A8312A}
+.note.g{background:#F6F7F9;border-color:var(--line);color:var(--tx2)}
+.empty{padding:40px 10px;text-align:center;color:var(--tx3)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:9px 12px;font-size:13px}
+.kv>div:nth-child(odd){color:var(--tx3)}
+.kv.c2{grid-template-columns:110px 1fr 110px 1fr}
+.flow{display:flex;gap:10px;align-items:stretch}
+.flow .st{flex:1;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.flow .st .n{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.flow .st b{display:block;font-size:13px}.flow .st span{font-size:11.5px;color:var(--tx3)}
+.flow .ar{align-self:center;color:#B7C0C8}
+
+/* ---------- forms ---------- */
+.fi{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fi>label{font-size:12.5px;font-weight:700;color:var(--tx2)}
+.fi>label .q{color:var(--red);margin-left:2px}
+.fi .hint{font-size:11.5px;color:var(--tx3)}
+.inp,select.inp,textarea.inp{height:38px;border:1px solid #D6DDE3;border-radius:8px;padding:0 11px;background:#fff;outline:none;width:100%;min-width:0}
+textarea.inp{height:auto;min-height:80px;padding:9px 11px;resize:vertical}
+.inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(14,140,123,.12)}
+.inp.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(217,67,59,.1)}
+.inp:disabled,.inp[readonly]{background:#F5F7F9;color:var(--tx2)}
+.inp.sm{height:32px;font-size:12.5px}
+.ig{display:flex;gap:6px}.ig .inp{flex:1}
+.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none;margin-right:14px;font-size:13px}
+.chk input{accent-color:var(--pri);width:15px;height:15px;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 14px;cursor:pointer;font-weight:600;color:var(--tx2);font-size:12.5px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--pri);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tg{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;background:#fff;user-select:none;color:var(--tx2)}
+.tg.on{background:var(--pri-l);border-color:var(--pri);color:var(--pri-d);font-weight:700}
+.tg.x:after{content:" ×";color:var(--tx3)}
+.sw{position:relative;width:38px;height:22px;border-radius:11px;background:#CBD3DA;border:0;cursor:pointer;flex:none;transition:.15s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--pri)}.sw.on:after{left:19px}
+.fsec{border-top:1px solid var(--line2);padding-top:16px;margin-top:6px}
+.fsec h4{margin:0 0 12px;font-size:14px;display:flex;gap:8px;align-items:center}
+.fsec h4 .n{background:var(--pri);color:#fff;border-radius:6px;font-size:11px;padding:2px 7px}
+
+/* ---------- list ---------- */
+.cards{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cards .sc{flex:1;min-width:120px;max-width:240px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 16px;cursor:pointer;box-shadow:var(--sh);transition:.12s}
+.cards .sc:hover{border-color:var(--pri)}
+.cards .sc .l{font-size:12.5px;color:var(--tx2);font-weight:600}
+.cards .sc .v{font-size:24px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+.cards .sc.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.cards .sc.on .l{color:#D6F0EB}
+.fr{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.fr .fsel{height:34px;border:1px solid #D6DDE3;border-radius:8px;padding:0 28px 0 10px;background:#fff;font-size:12.5px;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238A96A1' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.fr .fsel.on{border-color:var(--pri);color:var(--pri-d);font-weight:700}
+.srch{display:flex;align-items:center;gap:6px;height:34px;border:1px solid #D6DDE3;border-radius:8px;padding:0 10px;background:#fff;min-width:240px;flex:1;max-width:340px}
+.srch input{border:0;outline:0;flex:1;font-size:12.5px;min-width:0;background:none}
+.srch:focus-within{border-color:var(--pri)}
+.fr .tools{margin-left:auto;display:flex;gap:6px}
+.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:auto;box-shadow:var(--sh)}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th{background:#F7F9FA;color:var(--tx2);font-weight:700;font-size:12.3px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+.tb th.s{cursor:pointer}.tb th.s:hover{color:var(--pri-d)}
+.tb th .so{color:var(--pri);margin-left:3px;font-size:10px}
+.tb td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tb tr:last-child td{border-bottom:0}
+.tb tbody tr.ck{cursor:pointer}.tb tbody tr.ck:hover td{background:var(--pri-ll)}
+.tb tbody tr.sel td{background:#F0F8F6}
+.tb td.c,.tb th.c{text-align:center}.tb td.r,.tb th.r{text-align:right}
+.tb .cb{width:36px;text-align:center}
+.tb .cb input{accent-color:var(--pri);width:15px;height:15px;cursor:pointer}
+.tb.mini th,.tb.mini td{padding:8px 10px;font-size:12.5px}
+.pg{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pg .info{display:flex;align-items:center;gap:8px;color:var(--tx2);font-size:12.5px}
+.pg .info select{height:30px;border:1px solid var(--line);border-radius:7px;padding:0 6px;background:#fff;font-size:12px}
+.pg .nums{margin-left:auto;display:flex;gap:4px}
+.pg .nums button{min-width:30px;height:30px;border:0;background:none;border-radius:7px;cursor:pointer;color:var(--tx2);font-weight:600}
+.pg .nums button:hover{background:var(--line2)}
+.pg .nums button.on{background:var(--pri);color:#fff}
+.pg .nums button:disabled{opacity:.3;cursor:default}
+.bulk{display:flex;gap:8px;align-items:center;background:var(--pri-ll);border:1px solid #CFE9E3;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
+.bulk b{color:var(--pri-d)}
+
+/* ---------- date range chip ---------- */
+.dp-wrap{position:relative}
+.dchip{display:inline-flex;gap:6px;align-items:center;height:34px;border:1px solid #D6DDE3;border-radius:8px;padding:0 11px;background:#fff;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.dchip.on{border-color:var(--pri);color:var(--pri-d);font-weight:700}
+.dchip .x{color:var(--tx3);margin-left:2px;padding:0 2px}
+.dp{position:absolute;top:40px;left:0;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(16,30,40,.16);padding:14px;width:300px}
+.dp .q{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.dp .q button{border:1px solid var(--line);background:#fff;border-radius:7px;font-size:11.5px;padding:4px 8px;cursor:pointer}
+.dp .q button:hover{border-color:var(--pri);color:var(--pri-d)}
+.dp .mh{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.dp .mh button{border:0;background:none;cursor:pointer;width:28px;height:28px;border-radius:6px;font-size:15px}
+.dp .mh button:hover{background:var(--line2)}
+.dp .gd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dp .gd .w{font-size:11px;color:var(--tx3);padding:4px 0}
+.dp .gd .w:first-child{color:var(--red)}
+.dp .gd button{border:0;background:none;height:32px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.dp .gd button:hover:not(:disabled){background:var(--line2)}
+.dp .gd button:disabled{color:#CDD3D8;cursor:not-allowed}
+.dp .gd button.in{background:var(--pri-l);border-radius:0}
+.dp .gd button.a,.dp .gd button.bb{background:var(--pri);color:#fff;font-weight:700}
+.dp .gd button.td{box-shadow:inset 0 0 0 1px var(--pri)}
+.dp .ft{display:flex;align-items:center;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line2);padding-top:10px;font-size:11.5px;color:var(--tx2)}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-weight:700;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px}
+.tabs button.on{color:var(--pri-d);border-bottom-color:var(--pri)}
+.tabs button .cnt{font-size:11px;background:var(--line2);border-radius:8px;padding:1px 6px;margin-left:4px;color:var(--tx2)}
+
+/* ---------- modal / toast ---------- */
+.mbg{position:fixed;inset:0;background:rgba(18,28,36,.42);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.md{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:520px;max-width:100%;max-height:calc(100vh - 48px);display:flex;flex-direction:column}
+.md.sm{width:420px}.md.lg{width:760px}.md.xl{width:1000px}
+.md .mh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line2)}
+.md .mh h2{margin:0;font-size:16px;font-weight:800;flex:1}
+.md .mh .id{font-size:11px;color:var(--tx3);font-weight:600}
+.md .mb{padding:18px 20px;overflow:auto}
+.md .mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line2)}
+.md .mf .l{margin-right:auto}
+.toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#1F2A33;color:#fff;border-radius:10px;padding:11px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:12px;align-items:center;font-size:13px;animation:tin .18s ease-out;max-width:640px}
+.toast.err{background:#B5332C}
+.toast a{color:#7FE3D2;font-weight:700;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- login ---------- */
+.lgn{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EAF5F2 0%,#F6F8FA 50%,#FFF4E8 100%);padding:24px}
+.lgn .box{width:420px;background:#fff;border-radius:18px;box-shadow:0 16px 48px rgba(16,40,50,.12);padding:34px 34px 28px}
+.lgn .top{display:flex;align-items:center;gap:6px;margin-bottom:22px}
+.lgn h1{font-size:21px;margin:0 0 4px;font-weight:800}
+.lgn .d{color:var(--tx2);font-size:13px;margin-bottom:22px}
+.lgn .btn.pri{width:100%;height:44px;font-size:14.5px;border-radius:10px}
+.lgn .ft{margin-top:18px;font-size:12px;color:var(--tx3);text-align:center}
+.lgn .phone{background:#F6F8FA;border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.lgn .phone b{font-size:15px;letter-spacing:.5px}
+.lgn .tm{color:var(--red);font-weight:700;font-size:12.5px}
+.lgn .roles{display:flex;gap:8px;margin-bottom:16px}
+.lgn .roles .tg{flex:1;text-align:center;padding:9px 6px;border-radius:10px}
+.lgn .back{display:inline-block;margin-top:14px;font-size:12.5px;color:var(--tx2);cursor:pointer}
+.demo-tag{position:fixed;right:12px;bottom:10px;font-size:11px;color:var(--tx3);background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 8px;z-index:20}
+
+/* ---------- misc ---------- */
+.split{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.split.w{grid-template-columns:1fr 380px}
+.lst{display:flex;flex-direction:column}
+.lst .li{padding:11px 14px;border-bottom:1px solid var(--line2);cursor:pointer;display:flex;gap:8px;align-items:center}
+.lst .li:hover{background:var(--line2)} .lst .li.on{background:var(--pri-l)}
+.lst .li:last-child{border-bottom:0}
+.stat{display:flex;gap:10px}
+.stat .s{flex:1;background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.stat .s .l{font-size:12px;color:var(--tx3);font-weight:600}.stat .s .v{font-size:22px;font-weight:800;margin-top:2px}
+.tl{position:relative;padding-left:18px}
+.tl .e{position:relative;padding:0 0 14px}
+.tl .e:before{content:"";position:absolute;left:-14px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.tl .e:after{content:"";position:absolute;left:-11px;top:15px;bottom:-2px;width:2px;background:var(--line)}
+.tl .e:last-child:after{display:none}
+.tl .e .t{font-size:11.5px;color:var(--tx3)}
+.codebox{font-family:ui-monospace,Consolas,monospace;background:#1F2A33;color:#9FF0DF;border-radius:10px;padding:14px 16px;font-size:15px;letter-spacing:1px;word-break:break-all}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);background:#fff;border-radius:10px;overflow:hidden}
+.cal .h{background:#F7F9FA;font-size:12px;font-weight:700;color:var(--tx2);text-align:center;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal .d{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;font-size:12px;cursor:pointer}
+.cal .d:hover{background:var(--pri-ll)}
+.cal .d.o{background:#FAFBFC;color:#B7C0C8}
+.cal .d .n{font-weight:700;margin-bottom:4px}.cal .d.td .n{color:#fff;background:var(--pri);border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.ev{background:var(--pri-l);color:var(--pri-d);border-radius:5px;padding:2px 6px;font-size:11px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ev.o{background:var(--acc-l);color:#9A5410}.ev.b{background:var(--blue-l);color:var(--blue)}
+.wk{display:grid;grid-template-columns:60px repeat(7,1fr);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wk .h{background:#F7F9FA;font-size:12px;font-weight:700;text-align:center;padding:8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line2)}
+.wk .t{font-size:11px;color:var(--tx3);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line2);height:44px}
+.wk .c{border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);height:44px;padding:2px;cursor:pointer}
+.wk .c:hover{background:var(--pri-ll)}
+.tree .nd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.tree .nd:hover{background:var(--line2)} .tree .nd.on{background:var(--pri-l);color:var(--pri-d);font-weight:700}
+.tree .ch{margin-left:18px;border-left:1px dashed var(--line);padding-left:6px}
+.upl{border:2px dashed #CFD8DE;border-radius:12px;padding:26px;text-align:center;color:var(--tx2);background:#FAFBFC;cursor:pointer}
+.upl:hover{border-color:var(--pri);background:var(--pri-ll)}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps .s{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--tx3);padding:8px;border-radius:8px;background:#F4F6F8}
+.steps .s.on{background:var(--pri);color:#fff}.steps .s.dn{background:var(--pri-l);color:var(--pri-d)}
+.img-ph{background:repeating-linear-gradient(45deg,#EEF2F4,#EEF2F4 10px,#F6F8F9 10px,#F6F8F9 20px);border-radius:10px;display:grid;place-items:center;color:var(--tx3);font-size:12px}
+.aud{display:flex;align-items:center;gap:10px;background:#F6F8FA;border-radius:10px;padding:10px 12px}
+.aud .bar{flex:1;height:6px;background:#DDE3E8;border-radius:3px;position:relative;overflow:hidden}
+.aud .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pri);width:0}
+.fi>.seg{align-self:flex-start}
+
+/* ---------- 모바일 (폭 900px 이하) ---------- */
+.mnu{display:none}
+.sb-bg{display:none}
+@media (max-width:900px){
+  .mnu{display:grid}
+  .hd{padding:0 10px;gap:6px;height:54px}
+  .hd .pill:not(.co),.hd .mut,.um .nm,.um .rl,.demo-tag{display:none}
+  .hd .btn{font-size:0;gap:0;padding:0 9px;height:32px}
+  .logo{font-size:15px}.badge-dbga{margin-left:4px;padding:1px 7px;font-size:10px}
+  .pill.co{padding:4px 8px;font-size:11px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+  .noti{width:calc(100vw - 20px);position:fixed;top:58px;left:10px;right:10px}
+  .sb{top:54px;width:270px;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.12);z-index:45}
+  body.nav-open .sb{transform:none}
+  body.nav-open .sb-bg{display:block;position:fixed;inset:54px 0 0 0;background:rgba(18,28,36,.35);z-index:44}
+  .main{margin-left:0;padding:68px 14px 40px}
+  .ph{flex-direction:column;gap:10px}.ph h1{font-size:19px}.ph .acts{justify-content:flex-start}
+  .grid2,.grid3,.split,.split.w,.kv.c2{grid-template-columns:1fr !important}
+  .kv{grid-template-columns:96px 1fr}
+  .cards .sc{flex:1 1 calc(50% - 5px);min-width:0;max-width:none;padding:10px 12px}
+  .cards .sc .v{font-size:20px}
+  .fr .srch{min-width:0;max-width:none;flex:1 1 100%}
+  .fr .fsel{flex:1 1 auto;min-width:0}
+  .fr .tools{margin-left:0;flex-wrap:wrap}
+  .tbl-wrap{-webkit-overflow-scrolling:touch}
+  table.tb{min-width:680px}
+  .md table.tb{min-width:520px}
+  .md .mb{overflow-x:auto}
+  .pg{flex-wrap:wrap}.pg .nums{margin-left:0}
+  .bulk{flex-wrap:wrap}
+  .mbg{padding:0;align-items:flex-end}
+  .md,.md.sm,.md.lg,.md.xl{width:100%;max-height:92vh;border-radius:16px 16px 0 0}
+  .md .mh{padding:14px 16px}.md .mb{padding:14px 16px}.md .mf{padding:10px 16px;flex-wrap:wrap}
+  .flow{flex-direction:column}.flow .ar{display:none}
+  .stat{flex-wrap:wrap}.stat .s{flex:1 1 calc(50% - 5px)}
+  .steps{flex-wrap:wrap}.steps .s{flex:1 1 40%}
+  .tabs{overflow-x:auto;white-space:nowrap}
+  .wk{overflow-x:auto;grid-template-columns:44px repeat(7,minmax(84px,1fr))}
+  .cal .d{min-height:62px;padding:3px}.cal .ev{font-size:10px;padding:1px 3px}
+  .dp{max-width:calc(100vw - 28px)}
+  .lgn{padding:14px}.lgn .box{width:100%;padding:26px 20px}
+  .toasts{width:calc(100vw - 24px)}.toast{max-width:100%;flex-wrap:wrap}
+  [style*="width:330px"]{width:100% !important}
+  .card.p[style*="display:flex"]{flex-wrap:wrap}
+  [style*="min-width:200px"]{min-width:0 !important}
+  .row:not(.w){flex-wrap:wrap}
+}
+@media (max-width:900px){
+  .hd{overflow:hidden}
+  .dp{position:fixed;left:14px;right:14px;top:120px;width:auto;max-width:none}
+}
+@media (max-width:520px){
+  .badge-dbga{display:none}
+  .logo{font-size:14px}
+  .pill.co{max-width:72px}
+  .hbtn{width:32px;height:32px}
+  .hd{gap:4px}
+}
+@media (max-width:900px){.toasts{top:62px;bottom:auto}}
+</style></head>
+<body><div id="app"></div>
+<script>/* =========================================================
+   DBGA 프로토타입 공통 프레임워크 (core.js)
+   - 화면 라우터, 상태, 공통 부품(목록·기간 달력·모달·토스트·탭·정보 수정)
+   - 각 Portal 파일(adm.js / sup.js / orgfp.js)이 APP 을 채워서 사용
+   ========================================================= */
+'use strict';
+
+/* ---------- 1. 작은 도구 ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('ko-KR');
+const won = n => num(n) + '원';
+const pad = n => String(n).padStart(2, '0');
+const TODAY = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const addM = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+const ymd = d => d ? `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}` : '';
+const ymdhm = d => `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const parseD = s => { if (!s) return null; const m = String(s).match(/(\d{4})[.\-](\d{2})[.\-](\d{2})(?:\s+(\d{2}):(\d{2}))?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
+const nowStr = () => ymdhm(new Date());
+const todayStr = () => ymd(TODAY);
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const maskName = n => { n = String(n || ''); return n.length <= 1 ? n : n.length === 2 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n[n.length - 1]; };
+const maskPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 8 ? `${d.slice(0, 3)}-****-${d.slice(-4)}` : p; };
+const fmtPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : p; };
+const fmtBiz = b => { const d = String(b || '').replace(/\D/g, ''); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : b; };
+const uid = (p = 'id') => p + Math.random().toString(36).slice(2, 9);
+/* 정해진 씨앗으로 매번 같은 더미 데이터를 만듦 */
+function RNG(seed) { let a = seed >>> 0; const f = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.int = (lo, hi) => lo + Math.floor(f() * (hi - lo + 1)); f.pick = arr => arr[Math.floor(f() * arr.length)]; return f; }
+const NAMES1 = '김이박최정강조윤장임한오서신권황안송류홍'.split('');
+const NAMES2 = ['민준', '서연', '지훈', '수빈', '현우', '예린', '도윤', '하은', '준서', '지민', '성호', '미경', '영수', '정희', '동현', '은정', '태호', '소영', '재원', '혜진', '상철', '경숙', '진우', '나연'];
+const SIDO = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+const fakeName = r => r.pick(NAMES1) + r.pick(NAMES2);
+const fakePhone = r => `010${r.int(1000, 9999)}${r.int(1000, 9999)}`;
+const randDT = (r, daysBack) => { const d = addD(TODAY, -r.int(0, daysBack)); d.setHours(r.int(9, 19), r.int(0, 59)); return ymdhm(d); };
+
+/* ---------- 2. 아이콘 ---------- */
+const ICON_PATHS = {
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/>',
+  truck: '<path d="M1 5h13v11H1zM14 9h4l3 3v4h-7"/><circle cx="5.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.6 4 6"/>',
+  org: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  home: '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  bld: '<path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  up: '<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  play: '<path d="M6 4l14 8-14 8z"/>',
+  pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z"/>',
+  img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  map: '<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z"/><path d="M8 2v16M16 6v16"/>',
+  refresh: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.8-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  pkg: '<path d="M16.5 9.4L7.5 4.2M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/>',
+  doc: '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24">${ICON_PATHS[n] || ''}</svg>`;
+
+/* ---------- 3. 상태 · 저장 ---------- */
+let APP = null;            // 각 Portal 정의
+let D = {};                // 업무 데이터 (더미)
+const SES = { logged: false, step: 'id', role: null };
+const UI = { ls: {}, tab: {}, edit: {}, dp: null, drop: null, modals: [], tmp: {} };
+const LS_CFG = {}, IE_CFG = {};
+const store = {
+  key: () => 'dbga-proto-' + APP.key,
+  save() { try { localStorage.setItem(store.key(), JSON.stringify({ D, SES: { logged: SES.logged, role: SES.role } })); } catch (e) { } },
+  load() { try { const v = JSON.parse(localStorage.getItem(store.key()) || 'null'); if (v && v.D && v.D.__v === APP.ver) { D = v.D; Object.assign(SES, v.SES || {}); return true; } } catch (e) { } return false; },
+  reset() { try { localStorage.removeItem(store.key()); } catch (e) { } }
+};
+function save() { store.save(); }
+function audit(target, action, reason = '', extra = {}) {
+  (D.audit = D.audit || []).unshift({ at: nowStr(), target, action, reason, by: APP.me().name, ...extra });
+}
+
+/* ---------- 4. 라우터 ---------- */
+function curRoute() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [p, q] = h.split('?');
+  const parts = p.split('/').filter(Boolean);
+  const query = Object.fromEntries(new URLSearchParams(q || ''));
+  return { name: parts[0] || '', arg: parts.slice(1).join('/'), query };
+}
+function go(path) { document.body.classList.remove('nav-open'); UI.dp = null; UI.drop = null; if (location.hash === '#/' + path) render(); else location.hash = '/' + path; }
+window.addEventListener('hashchange', () => { document.body.classList.remove('nav-open'); UI.dp = null; UI.drop = null; render(); window.scrollTo(0, 0); });
+
+/* ---------- 5. 그리기 ---------- */
+function render() {
+  const root = $('#app');
+  if (!SES.logged) { root.innerHTML = APP.loginView(); afterPaint(); return; }
+  let r = curRoute();
+  if (!APP.routes[r.name]) { location.replace('#/' + APP.home()); return; }
+  let pg;
+  try { pg = APP.routes[r.name](r.arg, r.query); }
+  catch (e) { console.error(e); pg = { t: '오류', b: `<div class="card p"><pre>${esc(e.stack)}</pre></div>` }; }
+  if (typeof pg === 'string') pg = { b: pg };
+  const menuHit = findMenu(pg.menu || r.name);
+  const crumb = pg.crumb || (menuHit ? [APP.portalName(), menuHit.g.label, menuHit.it.label] : [APP.portalName()]);
+  root.innerHTML = header() + sidebar(pg.menu || r.name) +
+    `<main class="main">
+      <div class="crumb">${crumb.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+      ${pg.t ? `<div class="ph"><div><h1>${pg.t}</h1>${pg.s ? `<div class="sub">${pg.s}</div>` : ''}</div>${pg.a ? `<div class="acts">${pg.a}</div>` : ''}</div>` : ''}
+      ${pg.b || ''}
+    </main><div class="demo-tag">프로토타입 · 화면설계서 v4.5</div>`;
+  paintModals();
+  afterPaint();
+}
+let _after = [];
+function onPaint(fn) { _after.push(fn); }
+function afterPaint() { const fs = _after; _after = []; fs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); }
+/* 현재 화면을 다시 그림 — 입력 중인 칸의 커서 위치와 스크롤을 지킴 */
+function rerender() {
+  const a = document.activeElement; const id = a && a.id; let ss = null;
+  try { ss = a && a.selectionStart; } catch (e) { }
+  const sy = window.scrollY;
+  render();
+  window.scrollTo(0, sy);
+  if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { if (ss != null) n.setSelectionRange(ss, ss); } catch (e) { } } }
+}
+function findMenu(route) {
+  for (const g of APP.menus()) for (const it of (g.items || [])) if (it.r === route || (it.alias || []).includes(route)) return { g, it };
+  for (const g of APP.menus()) if (g.r === route) return { g, it: g };
+  return null;
+}
+function header() {
+  const me = APP.me(); const notis = APP.notis ? APP.notis() : []; const unread = notis.filter(n => !n.read).length;
+  return `<header class="hd">
+    <button class="hbtn mnu" data-a="nav" title="메뉴"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div class="logo" data-a="go" data-to="${APP.home()}">GAJOB<b>KOREA</b></div>
+    <span class="badge-dbga">DBGA</span>
+    <span class="pill">${esc(APP.portalName())}</span>
+    ${APP.headerExtra ? APP.headerExtra() : ''}
+    <div class="sp"></div>
+    ${APP.headerRight ? APP.headerRight() : ''}
+    ${APP.notis ? `<div style="position:relative">
+      <button class="hbtn" data-a="drop" data-d="noti" title="알림">${ic('bell', '')}${unread ? `<span class="dot">${unread}</span>` : ''}</button>
+      ${UI.drop === 'noti' ? notiPanel(notis) : ''}</div>` : ''}
+    <div class="um" data-a="drop" data-d="user">
+      <div class="av">${esc(me.name[0])}</div>
+      <div><div class="nm">${esc(me.name)}</div><div class="rl">${esc(me.role)}</div></div>
+      ${UI.drop === 'user' ? userMenu() : ''}
+    </div>
+  </header>`;
+}
+function notiPanel(list) {
+  return `<div class="drop noti" data-stop="1">
+    <div class="nh"><span>알림</span><span class="row">${APP.notiAll ? `<a data-a="go" data-to="${APP.notiAll}">전체 보기</a>` : ''}<a data-a="noti-all">모두 읽음</a></span></div>
+    ${list.length ? list.slice(0, 12).map(n => `<div class="ni ${n.read ? '' : 'new'}" data-a="noti-open" data-id="${n.id}">
+      <div class="t">${n.read ? '' : '<span style="color:var(--acc)">● </span>'}${esc(n.t)}</div><div class="s">${esc(n.s || '')} · ${esc(n.at)}</div></div>`).join('') : '<div class="empty">새 알림이 없습니다</div>'}
+  </div>`;
+}
+function userMenu() {
+  const items = APP.userMenu ? APP.userMenu() : [];
+  return `<div class="drop" data-stop="1">
+    ${items.map(i => i === '-' ? '<hr>' : `<a data-a="${i.a || 'go'}" data-to="${i.to || ''}">${ic(i.ic || 'user')} ${esc(i.l)}</a>`).join('')}
+    <hr><a data-a="demo-reset">${ic('refresh')} 데모 데이터 초기화</a>
+    <a data-a="logout">${ic('out')} 로그아웃</a>
+  </div>`;
+}
+function sidebar(route) {
+  const hit = findMenu(route);
+  return `<nav class="sb">${APP.menus().map(g => {
+    const on = hit && hit.g === g;
+    const first = g.r || (g.items && g.items[0] && g.items[0].r);
+    return `<div class="g"><div class="gh ${on ? 'on' : ''}" data-a="go" data-to="${first}">${ic(g.ic || 'box')} ${esc(g.label)}</div>
+      ${(g.items || []).filter(it => !it.hide).map(it => `<a class="it ${hit && hit.it === it ? 'on' : ''}" data-a="go" data-to="${it.r}">${esc(it.label)}${it.star ? '<span class="star">*</span>' : ''}</a>`).join('')}</div>`;
+  }).join('')}<div class="help">${ic('help')} 도움말</div></nav><div class="sb-bg" data-a="nav"></div>`;
+}
+
+/* ---------- 6. 이벤트 (data-a = 클릭, data-ch = 바뀜, data-in = 입력) ---------- */
+const ACT = {};
+document.addEventListener('click', e => {
+  // 열린 달력 · 드롭다운 바깥을 누르면 닫음
+  if (UI.dp && !e.target.closest('.dp-wrap')) { UI.dp = null; if (!e.target.closest('[data-a]')) { rerender(); return; } }
+  if (UI.drop && !e.target.closest('.drop') && !e.target.closest('[data-a="drop"]')) { UI.drop = null; if (!e.target.closest('[data-a]')) { rerender(); return; } }
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  if (el.tagName === 'A') e.preventDefault();
+  const fn = ACT[el.dataset.a];
+  if (fn) { e.stopPropagation(); fn(el, e); }
+  else console.warn('no action', el.dataset.a);
+});
+document.addEventListener('change', e => { const el = e.target.closest('[data-ch]'); if (el && ACT[el.dataset.ch]) ACT[el.dataset.ch](el, e); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-in]'); if (el && ACT[el.dataset.in]) ACT[el.dataset.in](el, e); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (UI.modals.length) closeModal(); else if (UI.dp || UI.drop) { UI.dp = null; UI.drop = null; rerender(); } }
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) { const fn = ACT[e.target.dataset.enter]; if (fn) { e.preventDefault(); fn(e.target, e); } }
+});
+
+Object.assign(ACT, {
+  go: el => go(el.dataset.to),
+  nav: () => document.body.classList.toggle('nav-open'),
+  drop: el => { UI.drop = UI.drop === el.dataset.d ? null : el.dataset.d; rerender(); },
+  logout: () => { SES.logged = false; SES.step = 'id'; UI.drop = null; save(); location.hash = ''; render(); },
+  'demo-reset': () => confirmBox({ title: '데모 데이터 초기화', msg: '바꾼 내용을 모두 지우고 처음 더미 데이터로 되돌립니다.', ok: '초기화', danger: true, onOk: () => { store.reset(); D = APP.seed(); D.__v = APP.ver; save(); UI.ls = {}; UI.edit = {}; toast('처음 데이터로 되돌렸습니다'); go(APP.home()); } }),
+  'noti-all': () => { (APP.notis() || []).forEach(n => n.read = true); save(); rerender(); },
+  'noti-open': el => { const n = APP.notis().find(x => x.id === el.dataset.id); if (n) { n.read = true; save(); UI.drop = null; if (n.go) go(n.go); else rerender(); } },
+  'm-close': () => closeModal(),
+  noop: () => { },
+  copy: el => { const t = el.dataset.text || ''; try { navigator.clipboard.writeText(t); } catch (e) { } toast('복사했습니다'); },
+  tab: el => { UI.tab[el.dataset.k] = el.dataset.v; el.closest('.md') ? mRefresh() : rerender(); },
+  seg: el => { UI.tmp[el.dataset.k] = el.dataset.v; el.closest('.md') ? mRefresh() : rerender(); },
+  tg: el => { el.classList.toggle('on'); const cb = el.dataset.cb && ACT[el.dataset.cb]; if (cb) cb(el); },
+  sw: el => { const cb = ACT[el.dataset.cb]; if (cb) cb(el); else el.classList.toggle('on'); }
+});
+
+/* ---------- 7. 토스트 · 모달 · 확인창 ---------- */
+function toast(msg, opt = {}) {
+  let box = $('.toasts'); if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); }
+  const t = document.createElement('div'); t.className = 'toast ' + (opt.type || '');
+  t.innerHTML = `<span>${msg}</span>${opt.next ? `<a data-a="go" data-to="${opt.next.to}">${esc(opt.next.l)} ›</a>` : ''}`;
+  box.appendChild(t); setTimeout(() => t.remove(), opt.next ? 5200 : 2800);
+}
+const err = m => toast(m, { type: 'err' });
+/* modal({title, id, size, body | render(), foot, onOpen}) */
+function modal(m) { m.key = m.key || uid('m'); UI.modals.push(m); paintModals(); return m; }
+function closeModal(all) { if (all) UI.modals = []; else UI.modals.pop(); paintModals(); }
+function topModal() { return UI.modals[UI.modals.length - 1]; }
+function paintModals() {
+  let host = $('#modals'); if (!host) { host = document.createElement('div'); host.id = 'modals'; document.body.appendChild(host); }
+  host.innerHTML = UI.modals.map((m, i) => `<div class="mbg" data-mi="${i}" ${i < UI.modals.length - 1 ? 'style="background:transparent"' : ''}>
+    <div class="md ${m.size || ''}" data-key="${m.key}">
+      <div class="mh"><h2>${m.title}</h2>${m.id ? `<span class="id">${m.id}</span>` : ''}<button class="hbtn" data-a="m-close">${ic('x')}</button></div>
+      <div class="mb">${m.render ? m.render(m) : m.body}</div>
+      ${(m.foot || m.footR) ? `<div class="mf">${typeof m.foot === 'function' ? m.foot(m) : (m.foot || '')}</div>` : ''}
+    </div></div>`).join('');
+  const t = topModal(); if (t && t.onOpen && !t._opened) { t._opened = true; setTimeout(() => t.onOpen(t), 0); }
+}
+/* 모달 내용만 다시 그림 (입력 값은 m.v 에 모아 둠) */
+function mRefresh() {
+  const m = topModal(); if (!m) return;
+  const box = $(`.md[data-key="${m.key}"]`); if (!box) return;
+  const a = document.activeElement; const id = a && a.id; let ss = null; try { ss = a.selectionStart; } catch (e) { }
+  const mb = box.querySelector('.mb'); const st = mb.scrollTop;
+  mb.innerHTML = m.render ? m.render(m) : m.body;
+  if (m.foot && typeof m.foot === 'function') box.querySelector('.mf').innerHTML = m.foot(m);
+  mb.scrollTop = st;
+  if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { if (ss != null) n.setSelectionRange(ss, ss); } catch (e) { } } }
+}
+function fd(root) {
+  root = root || $(`.md[data-key="${topModal() && topModal().key}"]`) || document;
+  const o = {};
+  $$('[name]', root).forEach(el => {
+    const n = el.name;
+    if (el.type === 'checkbox') { if (n.endsWith('[]')) { (o[n.slice(0, -2)] = o[n.slice(0, -2)] || []); if (el.checked) o[n.slice(0, -2)].push(el.value); } else o[n] = el.checked; }
+    else if (el.type === 'radio') { if (el.checked) o[n] = el.value; else if (!(n in o)) o[n] = ''; }
+    else o[n] = el.value.trim();
+  });
+  $$('.tg[data-name]', root).forEach(el => { const n = el.dataset.name; o[n] = o[n] || []; if (el.classList.contains('on')) o[n].push(el.dataset.v); });
+  return o;
+}
+/* 필수값 확인: req = {name:'라벨'} */
+function need(o, req, root) {
+  root = root || $(`.md[data-key="${topModal() && topModal().key}"]`) || document;
+  $$('.inp.err', root).forEach(e => e.classList.remove('err'));
+  const miss = Object.keys(req).filter(k => !o[k] || (Array.isArray(o[k]) && !o[k].length));
+  miss.forEach(k => { const el = root.querySelector(`[name="${k}"]`); if (el) el.classList.add('err'); });
+  if (miss.length) { err(`필수 항목을 입력해 주세요 — ${miss.map(k => req[k]).join(', ')}`); return false; }
+  return true;
+}
+function confirmBox({ title = '확인', msg = '', ok = '확인', danger = false, reason = null, onOk, id = '', body2 = '' }) {
+  modal({
+    title, id, size: 'sm',
+    body: `<div style="white-space:pre-line">${msg}</div>${body2}${reason ? `<div class="fi mt12"><label>${reason.label || '사유'}${reason.required ? '<span class="q">*</span>' : ''}</label>
+      ${reason.opts ? `<select class="inp" name="reason"><option value="">선택</option>${reason.opts.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : `<textarea class="inp" name="reason" placeholder="${reason.ph || '사유를 입력하세요'}" style="min-height:70px"></textarea>`}</div>` : ''}`,
+    foot: `<button class="btn" data-a="m-close">취소</button><button class="btn ${danger ? 'dan f' : 'pri'}" data-a="cb-ok">${ok}</button>`,
+    onOk, reason
+  });
+}
+ACT['cb-ok'] = () => {
+  const m = topModal(); const o = fd();
+  if (m.reason && m.reason.required && !o.reason) { need(o, { reason: m.reason.label || '사유' }); return; }
+  closeModal(); m.onOk && m.onOk(o.reason || '', o);
+};
+
+/* ---------- 8. 목록 (상태 카드 · 조회 · 정렬 · 페이지) ---------- */
+function dateDefault(def) {
+  if (!def || def === 'all') return [null, null];
+  const t = TODAY;
+  if (def === '7d') return [addD(t, -6), t];
+  if (def === '30d') return [addD(t, -29), t];
+  if (def === '1m') return [addD(addM(t, -1), 1), t];
+  if (def === '3m') return [addD(addM(t, -3), 1), t];
+  if (def === 'month') return [new Date(t.getFullYear(), t.getMonth(), 1), t];
+  if (def === 'today') return [t, t];
+  return [null, null];
+}
+function lsState(key, cfg) {
+  if (!UI.ls[key]) {
+    const [a, b] = dateDefault(cfg.date && cfg.date.def);
+    UI.ls[key] = { card: cfg.cards ? (cfg.cardDef || cfg.cards[0].k) : null, f: {}, q: '', from: a ? ymd(a) : '', to: b ? ymd(b) : '', sk: cfg.defSort ? cfg.defSort.k : null, sd: cfg.defSort ? (cfg.defSort.d || -1) : -1, pg: 1, sz: cfg.size || 15, sel: [] };
+  }
+  return UI.ls[key];
+}
+function lsFiltered(key, cfg, skipCard) {
+  const s = lsState(key, cfg);
+  let rows = cfg.rows.slice();
+  (cfg.filters || []).forEach(f => { const v = s.f[f.k]; if (v) rows = rows.filter(r => f.fn ? f.fn(r, v) : String(r[f.k]) === v); });
+  if (cfg.date && (s.from || s.to)) rows = rows.filter(r => { const d = String(r[cfg.date.f] || '').slice(0, 10); if (!d) return false; return (!s.from || d >= s.from) && (!s.to || d <= s.to); });
+  if (s.q && cfg.search) { const q = s.q.toLowerCase().replace(/-/g, ''); rows = rows.filter(r => cfg.search.keys.some(k => String(typeof k === 'function' ? k(r) : r[k] ?? '').toLowerCase().replace(/-/g, '').includes(q))); }
+  if (!skipCard && cfg.cards && s.card) { const c = cfg.cards.find(c => c.k === s.card); if (c && c.fn) rows = rows.filter(c.fn); }
+  return rows;
+}
+function LIST(key, cfg) {
+  LS_CFG[key] = cfg;
+  const s = lsState(key, cfg);
+  const base = lsFiltered(key, cfg, true);
+  let rows = lsFiltered(key, cfg);
+  if (s.sk) { const col = cfg.cols.find(c => c.k === s.sk); const sv = col && col.sv ? col.sv : (r => r[s.sk]); rows.sort((a, b) => { const x = sv(a), y = sv(b); return (x > y ? 1 : x < y ? -1 : 0) * s.sd; }); }
+  const total = rows.length; const pages = Math.max(1, Math.ceil(total / s.sz)); if (s.pg > pages) s.pg = pages;
+  const view = cfg.noPage ? rows : rows.slice((s.pg - 1) * s.sz, s.pg * s.sz);
+  s.sel = s.sel.filter(id => cfg.rows.some(r => r.id === id));
+  const allOn = view.length && view.every(r => s.sel.includes(r.id));
+  let h = '';
+  if (cfg.cards) h += `<div class="cards">${cfg.cards.map(c => `<div class="sc ${s.card === c.k ? 'on' : ''}" data-a="ls-card" data-k="${key}" data-v="${c.k}"><div class="l">${c.l}</div><div class="v">${num(base.filter(c.fn || (() => true)).length)}</div></div>`).join('')}</div>`;
+  if (cfg.filters || cfg.date || cfg.search || cfg.tools) {
+    h += `<div class="fr">${(cfg.filters || []).map(f => `<select class="fsel ${s.f[f.k] ? 'on' : ''}" data-ch="ls-f" data-k="${key}" data-f="${f.k}">
+        <option value="">${f.l}: 전체</option>${f.opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${s.f[f.k] === String(v) ? 'selected' : ''}>${f.l}: ${esc(l)}</option>`; }).join('')}</select>`).join('')}
+      ${cfg.date ? dateChip(key, s, cfg.date) : ''}
+      ${cfg.search ? `<label class="srch">${ic('search')}<input id="q-${key}" data-in="ls-q" data-k="${key}" value="${esc(s.q)}" placeholder="${esc(cfg.search.ph)}"></label>` : ''}
+      ${cfg.tools ? `<div class="tools">${cfg.tools}</div>` : ''}</div>`;
+  }
+  if (cfg.sel && s.sel.length && cfg.bulk) h += `<div class="bulk"><b>${s.sel.length}건 선택</b>${cfg.bulk(s.sel)}<a data-a="ls-clear" data-k="${key}" style="margin-left:auto">선택 해제</a></div>`;
+  h += `<div class="tbl-wrap"><table class="tb"><thead><tr>
+    ${cfg.sel ? `<th class="cb"><input type="checkbox" data-a="ls-all" data-k="${key}" ${allOn ? 'checked' : ''}></th>` : ''}
+    ${cfg.cols.map(c => `<th class="${c.sort === false ? '' : 's'} ${c.al || ''}" ${c.w ? `style="width:${c.w}"` : ''} ${c.sort === false ? '' : `data-a="ls-sort" data-k="${key}" data-c="${c.k}"`}>${c.l}${s.sk === c.k ? `<span class="so">${s.sd > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('')}
+  </tr></thead><tbody>
+  ${view.length ? view.map(r => `<tr class="${cfg.click ? 'ck' : ''} ${s.sel.includes(r.id) ? 'sel' : ''}" ${cfg.click ? cfg.click(r) : ''}>
+      ${cfg.sel ? `<td class="cb"><input type="checkbox" data-a="ls-one" data-k="${key}" data-id="${r.id}" ${s.sel.includes(r.id) ? 'checked' : ''} ${cfg.selOk && !cfg.selOk(r) ? 'disabled' : ''}></td>` : ''}
+      ${cfg.cols.map(c => `<td class="${c.al || ''}">${c.r ? c.r(r) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')
+      : `<tr><td colspan="${cfg.cols.length + (cfg.sel ? 1 : 0)}"><div class="empty">${cfg.empty || '조건에 맞는 항목이 없습니다'}</div></td></tr>`}
+  </tbody></table></div>`;
+  if (!cfg.noPage) h += pager(key, s, total, pages);
+  else h += `<div class="pg"><div class="info">총 ${num(total)}건</div></div>`;
+  return h;
+}
+function pager(key, s, total, pages) {
+  const st = Math.max(1, Math.min(s.pg - 2, pages - 4)); const nums = []; for (let i = st; i <= Math.min(pages, st + 4); i++) nums.push(i);
+  return `<div class="pg"><div class="info"><select data-ch="ls-size" data-k="${key}">${[15, 30, 50, 100].map(n => `<option value="${n}" ${s.sz === n ? 'selected' : ''}>${n}개씩 보기</option>`).join('')}</select> 총 ${num(total)}건</div>
+    <div class="nums"><button data-a="ls-pg" data-k="${key}" data-v="${s.pg - 1}" ${s.pg <= 1 ? 'disabled' : ''}>‹</button>
+    ${nums.map(n => `<button class="${n === s.pg ? 'on' : ''}" data-a="ls-pg" data-k="${key}" data-v="${n}">${n}</button>`).join('')}
+    <button data-a="ls-pg" data-k="${key}" data-v="${s.pg + 1}" ${s.pg >= pages ? 'disabled' : ''}>›</button></div></div>`;
+}
+Object.assign(ACT, {
+  'ls-card': el => { const s = UI.ls[el.dataset.k]; s.card = el.dataset.v; s.pg = 1; rerender(); },
+  'ls-f': el => { const s = UI.ls[el.dataset.k]; s.f[el.dataset.f] = el.value; s.pg = 1; rerender(); },
+  'ls-q': el => { const s = UI.ls[el.dataset.k]; s.q = el.value; s.pg = 1; rerender(); },
+  'ls-sort': el => { const s = UI.ls[el.dataset.k]; if (s.sk === el.dataset.c) s.sd = -s.sd; else { s.sk = el.dataset.c; s.sd = -1; } rerender(); },
+  'ls-pg': el => { const s = UI.ls[el.dataset.k]; s.pg = +el.dataset.v; rerender(); },
+  'ls-size': el => { const s = UI.ls[el.dataset.k]; s.sz = +el.value; s.pg = 1; rerender(); },
+  'ls-one': el => { const s = UI.ls[el.dataset.k]; const id = el.dataset.id; s.sel = s.sel.includes(id) ? s.sel.filter(x => x !== id) : [...s.sel, id]; rerender(); },
+  'ls-all': el => {
+    const k = el.dataset.k, s = UI.ls[k], cfg = LS_CFG[k];
+    let rows = lsFiltered(k, cfg); if (cfg.selOk) rows = rows.filter(cfg.selOk);
+    const ids = rows.slice((s.pg - 1) * s.sz, s.pg * s.sz).map(r => r.id);
+    const all = ids.every(id => s.sel.includes(id)); s.sel = all ? s.sel.filter(x => !ids.includes(x)) : [...new Set([...s.sel, ...ids])]; rerender();
+  },
+  'ls-clear': el => { UI.ls[el.dataset.k].sel = []; rerender(); }
+});
+
+/* ---------- 9. 기간 칩 + 미니 달력 ---------- */
+function dateChip(key, s, dcfg) {
+  const open = UI.dp && UI.dp.key === key;
+  const lbl = s.from || s.to ? `${s.from || '처음'} ~ ${s.to || todayStr()}` : (dcfg.allLabel || '전체 기간');
+  return `<div class="dp-wrap"><span class="dchip ${s.from ? 'on' : ''}" data-a="dp-open" data-k="${key}">${ic('cal')} ${esc(dcfg.l ? dcfg.l + ' ' : '')}${lbl}${s.from ? `<span class="x" data-a="dp-clear" data-k="${key}">×</span>` : ''}</span>${open ? dpPop() : ''}</div>`;
+}
+function dpPop() {
+  const p = UI.dp; const [y, m] = p.ym.split('-').map(Number);
+  const first = new Date(y, m - 1, 1); const start = addD(first, -first.getDay());
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = addD(start, i); const ds = ymd(d); const other = d.getMonth() !== m - 1;
+    if (i >= 35 && other) break;
+    const fut = d > TODAY;
+    const minA = p.a && !p.b ? ymd(addD(addM(parseD(p.a), -12), 0)) : null, maxA = p.a && !p.b ? ymd(addM(parseD(p.a), 12)) : null;
+    const over = (minA && ds < minA) || (maxA && ds > maxA);
+    const cls = [ds === p.a ? 'a' : '', ds === p.b ? 'bb' : '', p.a && p.b && ds > p.a && ds < p.b ? 'in' : '', ds === todayStr() ? 'td' : ''].join(' ');
+    cells += `<button class="${cls}" style="${other ? 'opacity:.4' : ''}" data-a="dp-pick" data-d="${ds}" ${fut || over ? 'disabled' : ''}>${d.getDate()}</button>`;
+  }
+  return `<div class="dp">
+    <div class="q">${[['today', '오늘'], ['7d', '7일'], ['1m', '1개월'], ['3m', '3개월'], ['month', '이번 달']].map(([k, l]) => `<button data-a="dp-quick" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="mh"><button data-a="dp-mon" data-v="-1">‹</button><span>${y}년 ${m}월</span><button data-a="dp-mon" data-v="1" ${y === TODAY.getFullYear() && m === TODAY.getMonth() + 1 ? 'disabled' : ''}>›</button></div>
+    <div class="gd">${WD.map(w => `<div class="w">${w}</div>`).join('')}${cells}</div>
+    <div class="ft"><span>${p.a ? `${p.a} ~ ${p.b || '끝 날짜 선택'}` : '시작 날짜를 누르세요 (최대 1년)'}</span>
+      <span class="row"><button class="btn xs" data-a="dp-reset">초기화</button><button class="btn xs pri" data-a="dp-apply">적용</button></span></div></div>`;
+}
+Object.assign(ACT, {
+  'dp-open': el => { if (UI.dp && UI.dp.key === el.dataset.k) { UI.dp = null; rerender(); return; } const s = UI.ls[el.dataset.k]; const base = s.to ? parseD(s.to) : TODAY; UI.dp = { key: el.dataset.k, ym: `${base.getFullYear()}-${base.getMonth() + 1}`, a: s.from, b: s.to }; rerender(); },
+  'dp-clear': el => { const s = UI.ls[el.dataset.k]; s.from = ''; s.to = ''; s.pg = 1; UI.dp = null; rerender(); },
+  'dp-mon': el => { const [y, m] = UI.dp.ym.split('-').map(Number); const d = new Date(y, m - 1 + (+el.dataset.v), 1); UI.dp.ym = `${d.getFullYear()}-${d.getMonth() + 1}`; rerender(); },
+  'dp-pick': el => { const p = UI.dp, d = el.dataset.d; if (!p.a || p.b) { p.a = d; p.b = null; } else if (d < p.a) { p.b = p.a; p.a = d; } else p.b = d; rerender(); },
+  'dp-quick': el => { const [a, b] = dateDefault(el.dataset.v); UI.dp.a = ymd(a); UI.dp.b = ymd(b); rerender(); },
+  'dp-reset': () => { UI.dp.a = null; UI.dp.b = null; rerender(); },
+  'dp-apply': () => { const p = UI.dp, s = UI.ls[p.key]; s.from = p.a || ''; s.to = p.b || p.a || ''; s.pg = 1; UI.dp = null; rerender(); }
+});
+
+/* ---------- 10. 탭 · 정보 수정 카드 ---------- */
+function tabOf(k, def) { return UI.tab[k] || def; }
+function TABS(k, items, def) {
+  const cur = tabOf(k, def);
+  return `<div class="tabs">${items.map(([v, l, cnt]) => `<button class="${cur === v ? 'on' : ''}" data-a="tab" data-k="${k}" data-v="${v}">${l}${cnt != null ? `<span class="cnt">${cnt}</span>` : ''}</button>`).join('')}</div>`;
+}
+/* INFO(key, {title, fields:[{k,l,v,edit,type,opts,req,show,full,ph}], onSave(vals, changed), cols}) */
+function INFO(key, cfg) {
+  IE_CFG[key] = cfg; const on = UI.edit[key];
+  const fields = cfg.fields;
+  return `<div class="card p ${cfg.cls || ''}" id="ie-${key}"><h3>${cfg.title}<span class="r">${cfg.canEdit === false ? '' : on
+    ? `<button class="btn sm" data-a="ie-cancel" data-k="${key}">취소</button><button class="btn sm pri" data-a="ie-save" data-k="${key}">저장</button>`
+    : `<button class="btn sm" data-a="ie-edit" data-k="${key}">${ic('edit')} 수정</button>`}${cfg.extra || ''}</span></h3>
+    <div class="grid2" style="gap:4px 18px">${fields.map(f => `<div class="fi" ${f.full ? 'style="grid-column:1/-1"' : ''}><label>${f.l}${on && f.req ? '<span class="q">*</span>' : ''}</label>
+      ${on && f.edit !== false ? fieldInput(f) : `<div style="min-height:24px;padding-top:3px">${f.show ? f.show(f.v) : (esc(f.v) || '<span class="mut">—</span>')}</div>`}
+      ${on && f.hint ? `<div class="hint">${f.hint}</div>` : ''}</div>`).join('')}</div></div>`;
+}
+function fieldInput(f) {
+  const v = f.v ?? '';
+  if (f.type === 'select') return `<select class="inp" name="${f.k}">${f.opts.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(v) === String(ov) ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`;
+  if (f.type === 'textarea') return `<textarea class="inp" name="${f.k}" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea>`;
+  return `<input class="inp" name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" placeholder="${esc(f.ph || '')}">`;
+}
+Object.assign(ACT, {
+  'ie-edit': el => { UI.edit[el.dataset.k] = true; rerender(); },
+  'ie-cancel': el => { UI.edit[el.dataset.k] = false; rerender(); },
+  'ie-save': el => {
+    const k = el.dataset.k, cfg = IE_CFG[k], root = $('#ie-' + k), o = fd(root);
+    const req = {}; cfg.fields.filter(f => f.req && f.edit !== false).forEach(f => req[f.k] = f.l.replace(/<[^>]+>/g, ''));
+    if (!need(o, req, root)) return;
+    if (cfg.validate) { const m = cfg.validate(o); if (m) { err(m); return; } }
+    const changed = cfg.fields.filter(f => f.edit !== false && f.k in o && String(o[f.k]) !== String(f.v ?? '')).map(f => f.l.replace(/<[^>]+>/g, ''));
+    UI.edit[k] = false;
+    if (!changed.length) { toast('바뀐 내용이 없습니다'); rerender(); return; }
+    cfg.onSave(o, changed); save(); rerender();
+    toast(`저장했습니다 — 바뀐 항목: ${changed.join(', ')}`, cfg.next ? { next: cfg.next } : {});
+  }
+});
+
+/* ---------- 11. 자주 쓰는 조각 ---------- */
+const chip = (t, c = '') => `<span class="chip ${c}">${esc(t)}</span>`;
+const btn = (l, a, attrs = '', cls = '') => `<button class="btn ${cls}" data-a="${a}" ${attrs}>${l}</button>`;
+const fi = (label, inner, opt = {}) => `<div class="fi" ${opt.full ? 'style="grid-column:1/-1"' : ''}><label>${label}${opt.req ? '<span class="q">*</span>' : ''}</label>${inner}${opt.hint ? `<div class="hint">${opt.hint}</div>` : ''}</div>`;
+const inp = (name, v = '', ph = '', attrs = '') => `<input class="inp" name="${name}" value="${esc(v)}" placeholder="${esc(ph)}" ${attrs}>`;
+const sel = (name, opts, v = '', attrs = '') => `<select class="inp" name="${name}" ${attrs}>${opts.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(v) === String(ov) ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`;
+const ta = (name, v = '', ph = '') => `<textarea class="inp" name="${name}" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
+const cbx = (name, v, l, on) => `<label class="chk"><input type="checkbox" name="${name}" value="${esc(v)}" ${on ? 'checked' : ''}> ${esc(l)}</label>`;
+const rdo = (name, v, l, on) => `<label class="chk"><input type="radio" name="${name}" value="${esc(v)}" ${on ? 'checked' : ''}> ${esc(l)}</label>`;
+const kv = pairs => `<div class="kv">${pairs.map(([k, v]) => `<div>${k}</div><div>${v ?? '<span class="mut">—</span>'}</div>`).join('')}</div>`;
+const auditTable = (rows, limit = 50) => rows.length ? `<table class="tb mini"><thead><tr><th>일시</th><th>대상</th><th>처리</th><th>사유</th><th>처리자</th></tr></thead><tbody>
+  ${rows.slice(0, limit).map(a => `<tr><td class="mut">${a.at}</td><td>${esc(a.target)}</td><td>${esc(a.action)}</td><td class="tx2">${esc(a.reason || '—')}</td><td>${esc(a.by)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">기록이 없습니다</div>';
+/* 비밀번호 규칙: 8~64자, 공백 없음, 영문·숫자·기호 중 2종 이상 */
+function pwRule(p) {
+  if (!p || p.length < 8 || p.length > 64) return '비밀번호는 8~64자로 입력해 주세요';
+  if (/\s/.test(p)) return '비밀번호에 공백을 넣을 수 없습니다';
+  const k = [/[a-zA-Z]/, /\d/, /[^a-zA-Z\d]/].filter(r => r.test(p)).length;
+  if (k < 2) return '영문 · 숫자 · 기호 중 2가지 이상을 섞어 주세요';
+  return '';
+}
+/* 공통 비밀번호 변경 화면 */
+function pwPage(backTo) {
+  return {
+    t: '비밀번호 변경', s: '8~64자, 공백 없이, 영문 · 숫자 · 기호 중 2가지 이상 섞어 주세요.',
+    b: `<div class="card p" style="max-width:520px" id="pwf">
+      ${fi('현재 비밀번호', `<input class="inp" type="password" name="cur" placeholder="현재 비밀번호">`, { req: 1 })}
+      ${fi('새 비밀번호', `<input class="inp" type="password" name="np" placeholder="새 비밀번호">`, { req: 1, hint: '8~64자 · 공백 없음 · 영문/숫자/기호 중 2가지 이상' })}
+      ${fi('새 비밀번호 확인', `<input class="inp" type="password" name="np2" placeholder="한 번 더 입력">`, { req: 1 })}
+      <div class="row" style="justify-content:flex-end"><button class="btn" data-a="go" data-to="${backTo}">취소</button><button class="btn pri" data-a="pw-save" data-back="${backTo}">변경</button></div></div>`
+  };
+}
+ACT['pw-save'] = el => {
+  const root = $('#pwf'), o = fd(root);
+  if (!need(o, { cur: '현재 비밀번호', np: '새 비밀번호', np2: '새 비밀번호 확인' }, root)) return;
+  const m = pwRule(o.np); if (m) { err(m); return; }
+  if (o.np !== o.np2) { err('새 비밀번호가 서로 다릅니다'); return; }
+  if (o.np === o.cur) { err('현재 비밀번호와 다른 비밀번호를 써 주세요'); return; }
+  audit('본인 계정', '비밀번호 변경'); save();
+  toast('비밀번호를 바꿨습니다', { next: { l: '내 정보', to: el.dataset.back } }); go(el.dataset.back);
+};
+/* 가짜 파일 내려받기 (Excel 양식 · 녹취 등) */
+function fakeDownload(name, text) {
+  try { const b = new Blob(['﻿' + (text || '데모 파일')], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch (e) { }
+  toast(`${esc(name)} 파일을 내려받았습니다`);
+}
+
+/* ---------- 12. 로그인 (로그인 → 휴대폰 인증 — 모두 그냥 통과) ---------- */
+let _timer = null;
+function LOGIN(o) {
+  // o: {title, desc, idPh, phone, autoSend, roles:[[v,l]], footer}
+  clearInterval(_timer);
+  if (SES.step === 'id') {
+    return `<div class="lgn"><div class="box">
+      <div class="top"><span class="logo">GAJOB<b>KOREA</b></span><span class="badge-dbga">DBGA</span></div>
+      <h1>${o.title}</h1><div class="d">${o.desc}</div>
+      ${o.roles ? `<div class="fi"><label>들어갈 화면 (데모용 역할 선택)</label><div class="roles">${o.roles.map(([v, l]) => `<span class="tg ${SES.role === v ? 'on' : ''}" data-a="lg-role" data-v="${v}">${l}</span>`).join('')}</div></div>` : ''}
+      ${fi('아이디', `<input class="inp" id="lg-id" placeholder="${o.idPh || '아이디'}" data-enter="lg-1">`)}
+      ${fi('비밀번호', `<input class="inp" id="lg-pw" type="password" placeholder="비밀번호" data-enter="lg-1">`)}
+      <button class="btn pri" data-a="lg-1">로그인</button>
+      <div class="ft">비밀번호를 30분 안에 5회 연속 틀리면 계정이 잠깁니다.<br>${o.footer || ''}<br><span style="color:var(--pri-d)">데모: 아무것도 입력하지 않고 [로그인]을 눌러도 들어갑니다.</span></div>
+    </div></div>`;
+  }
+  onPaint(() => { if (o.autoSend) startTimer(); });
+  return `<div class="lgn"><div class="box">
+    <div class="top"><span class="logo">GAJOB<b>KOREA</b></span><span class="badge-dbga">DBGA</span></div>
+    <h1>휴대폰 인증</h1><div class="d">로그인할 때마다 등록된 휴대폰으로 인증합니다. 번호는 여기서 바꿀 수 없어요.</div>
+    <div class="phone"><span class="mut">등록된 휴대폰</span><b>${o.phone}</b></div>
+    ${fi('인증번호 6자리', `<div class="ig"><input class="inp" id="lg-code" maxlength="6" placeholder="인증번호 6자리" data-enter="lg-2"><button class="btn" data-a="lg-send" id="lg-send">${o.autoSend ? '재전송' : '인증번호 받기'}</button></div>`, { hint: `<span id="lg-tm" class="tm">${o.autoSend ? '남은 시간 3:00' : ''}</span>` })}
+    <button class="btn pri" data-a="lg-2">인증하고 시작</button>
+    <a class="back" data-a="lg-back">‹ 다른 계정으로 로그인</a>
+    <div class="ft">휴대폰 번호가 바뀌었거나 인증번호를 받을 수 없으면 ${o.contact || '관리자'}에게 문의하세요.<br><span style="color:var(--pri-d)">데모: 인증번호 없이 [인증하고 시작]을 눌러도 들어갑니다.</span></div>
+  </div></div>`;
+}
+function startTimer() {
+  clearInterval(_timer); let left = 180;
+  const code = $('#lg-code'); if (code) code.value = String(Math.floor(100000 + Math.random() * 899999));
+  const tick = () => { const t = $('#lg-tm'); if (!t) { clearInterval(_timer); return; } t.textContent = `남은 시간 ${Math.floor(left / 60)}:${pad(left % 60)} · 데모용 인증번호가 자동으로 채워졌습니다`; if (left-- <= 0) clearInterval(_timer); };
+  tick(); _timer = setInterval(tick, 1000);
+}
+Object.assign(ACT, {
+  'lg-role': el => { SES.role = el.dataset.v; render(); },
+  'lg-1': () => { SES.step = 'code'; render(); },
+  'lg-send': () => { startTimer(); toast('인증번호를 보냈습니다 (데모)'); },
+  'lg-back': () => { SES.step = 'id'; render(); },
+  'lg-2': () => { clearInterval(_timer); SES.logged = true; SES.step = 'id'; save(); const to = APP.afterLogin ? APP.afterLogin() : APP.home(); location.hash = '/' + to; render(); toast(`${esc(APP.me().name)}님, 반갑습니다`); }
+});
+
+/* ---------- 13. 시작 ---------- */
+function boot(app) {
+  APP = app;
+  document.title = app.title;
+  if (!store.load()) { D = app.seed(); D.__v = app.ver; }
+  if (!SES.role && app.defRole) SES.role = app.defRole;
+  render();
+}
+
+/* =========================================================
+   공급업체 Portal — 더미 데이터 · 공통 도우미 (sup_data.js)
+   ========================================================= */
+const SP_RGROUPS = { '수도권': ['서울', '인천', '경기'], '부울경': ['부산', '울산', '경남'], '대전/세종/충청': ['대전', '세종', '충북', '충남'], '대구/경북': ['대구', '경북'], '강원': ['강원'], '광주/전남': ['광주', '전남'], '전북': ['전북'], '제주': ['제주'] };
+const SP_DBTYPES = ['보장분석', '실손', '태아', '암보험', '치아', '운전자'];
+const SP_AGES = ['20대', '30대', '40대', '50대', '60대 이상'];
+const SP_PATHS = ['온라인 광고', '전화 수집', '이벤트 응모', '소개'];
+const SP_FIELDS = ['이름', '연락처', '지역', '생년월일', '성별', '주소', '이메일', '방문일정', '상담내용', '보험료'];
+const SP_ASR = ['결번 · 없는 번호', '본인 아님', '상담 의사 없음', '중복 DB', '연령 조건 벗어남', '지역 조건 벗어남', '기타'];
+const SP_REJ = ['재고 부족', '지역 불가', '수량 조정 필요', '기타'];
+const SP_BANKS = ['국민은행', '신한은행', '우리은행', '하나은행', '농협은행', '기업은행'];
+const spRegionsOf = p => p.mode === '권역' ? [...new Set(p.groups.flatMap(g => SP_RGROUPS[g] || []))] : p.sido.slice();
+const spRegionLabel = p => p.mode === '권역' ? `${p.groups.join(' · ')} <span class="mut">(권역 선택)</span>` : `${p.sido.join(' · ')} <span class="mut">(개별 지역)</span>`;
+const spProdChip = s => chip(s, s === '판매중' ? 'g' : s === '일시중지' ? 'o' : '');
+const spDbChip = s => chip(s, { '등록': '', '공급 가능': 't', '공급 완료': 'b', 'AS 승인': 'p', 'AS 처리': 'p', '삭제': 'r' }[s] || '');
+const spOrdChip = s => chip(s, { '신청': 'o', '입금 대기': 'o', '결제 완료': 'b', '반려': 'r', '취소': '', '종료': 'g' }[s] || '');
+const spCtChip = s => chip(s, { '계약 중': 'g', '동의 대기': 'o', '신청 중': 'b', '해지 신청': 'r', '해지 예정': 'r', '해지': '', '거절': '', '취소': '', '만료': '', '계약 전': 'ln' }[s] || '');
+
+function spSeed() {
+  const R = RNG(2024);
+  const me = { name: '정공급', loginId: 'smartdb', phone: '01021903333', company: '스마트DB', biz: '1234567890', ceo: '정대표', ceoPhone: '01055551234', addr: '서울 강남구 테헤란로 152', mgr: '정공급', mgrPhone: '01021903333', email: 'supply@smartdb.example', setup: true, last: randDT(R, 1) };
+  const P = (code, name, status, price, type, extra = {}) => Object.assign({
+    id: code, code, name, status, price, type, desc: `${type} 관심 고객 상담 DB`, inout: '인바운드', perm: '녹취', ages: ['30대', '40대'], path: '온라인 광고',
+    fields: ['이름', '연락처', '지역', '생년월일', '성별'], feature: '최근 7일 이내 수집 · 본인 확인 통화 완료', mode: '권역', groups: ['수도권'], sido: [],
+    min: 10, max: 300, sd: 1, ed: 3, days: ['월', '화', '수', '목', '금'], bizOnly: true, as: '가능', asBase: '배분일', asDays: 7, asReasons: ['결번 · 없는 번호', '본인 아님', '중복 DB'], asDetail: '통화 녹취로 확인 가능한 경우만 인정', createdAt: ymd(addD(TODAY, -R.int(20, 200))), hist: []
+  }, extra);
+  const products = [
+    P('P-1001', '보장분석 상담 DB', '판매중', 35000, '보장분석', { groups: ['수도권', '부울경'] }),
+    P('P-1002', '실손 리모델링 DB', '판매중', 28000, '실손', { ages: ['40대', '50대'], groups: ['수도권', '대전/세종/충청'] }),
+    P('P-1003', '태아보험 예비맘 DB', '판매중', 42000, '태아', { ages: ['20대', '30대'], perm: '서면', path: '이벤트 응모', mode: '개별', groups: [], sido: ['서울', '경기', '인천', '부산'] }),
+    P('P-1004', '암보험 관심 고객 DB', '일시중지', 39000, '암보험', { ages: ['40대', '50대', '60대 이상'], groups: ['수도권', '대구/경북'] }),
+    P('P-1005', '치아보험 DB', '준비중', 18000, '치아', { as: '불가', asReason: '저단가 상품 — AS 제외', groups: ['수도권'] }),
+    P('P-1006', '운전자보험 아웃바운드 DB', '준비중', 15000, '운전자', { inout: '아웃바운드', path: '전화 수집', groups: ['광주/전남', '전북'] })
+  ];
+  const cos = [
+    ['C1', '한빛GA', '1290012345', '계약 중', '받음', -180], ['C2', '미래GA', '2290055501', '계약 중', '보냄', -120], ['C3', '새솔GA', '3110077002', '해지 신청', '보냄', -300],
+    ['C4', '드림GA', '1290012345', '계약 중', '보냄', -60], ['C5', '다온GA', '4120033003', '신청 중', '보냄', -3], ['C6', '우리라이프GA', '5130044004', '동의 대기', '받음', -2],
+    ['C7', '청솔GA', '6140055005', '거절', '보냄', -40], ['C8', '새길GA', '7150066006', '계약 전', '', 0]
+  ].map(([id, name, reg, st, dir, d], i) => ({
+    id, name, reg, st, dir, no: st === '계약 전' ? '' : `CT-${2600 + i * 7}`, reqAt: ymd(addD(TODAY, d - 2)), start: ymd(addD(TODAY, d)), end: '', conn: id === 'C4' ? '연결 안 됨' : '정상',
+    lastIn: ['C1', 'C2', 'C3', 'C4'].includes(id) ? randDT(R, 4) : '', memo: '', termReason: st === '해지 신청' ? '단가 · 조건 불일치' : '', termDate: st === '해지 신청' ? ymd(addD(TODAY, 14)) : '', termBy: st === '해지 신청' ? '보냄' : '',
+    docs: [], hist: [{ at: ymd(addD(TODAY, d - 2)) + ' 10:12', what: dir === '받음' ? 'GA가 계약 신청' : '계약 신청', by: dir === '받음' ? name : me.name }]
+  }));
+  cos.filter(c => ['계약 중', '해지 신청'].includes(c.st)).forEach(c => {
+    c.hist.push({ at: c.start + ' 09:30', what: '계약 성립 (동의)', by: c.dir === '받음' ? me.name : c.name });
+    c.docs.push({ id: uid('d'), kind: '계약서', title: `${c.name} DB 공급 계약서`, file: '공급계약서_v1.pdf', from: '공급업체', to: c.name, at: c.start, st: '체결 완료' });
+  });
+  const c1 = cos[0]; c1.docs.push({ id: uid('d'), kind: '품의서', title: '12월 추가 구매 품의', file: '품의서_12월.pdf', from: c1.name, to: '공급업체', at: ymd(addD(TODAY, -1)), st: '서명 대기' });
+  cos[1].docs.push({ id: uid('d'), kind: '갱신 계약서', title: '2027년 단가 갱신', file: '갱신계약서_2027.pdf', from: '공급업체', to: cos[1].name, at: ymd(addD(TODAY, -2)), st: '서명 대기' });
+  if (cos[2].st === '해지 신청') cos[2].hist.push({ at: ymd(addD(TODAY, -1)) + ' 15:40', what: '해지 신청 (희망일 ' + cos[2].termDate + ')', by: me.name });
+
+  /* 회사별 Portal 데이터 */
+  const co = {};
+  ['C1', 'C2', 'C3', 'C4'].forEach((cid, ci) => {
+    const r = RNG(77 + ci * 13);
+    const orgs = cid === 'C1' ? ['한빛GA 강남사업단', '한빛GA 부산지점', '김민준 설계사 (강남1팀)', '한빛GA 대전지점', '이서연 설계사 (부산2팀)'] : [`${cos[ci].name} 본부`, `${cos[ci].name} 1지점`, `박지훈 설계사 (${cos[ci].name})`];
+    const sale = products.filter(p => p.status !== '준비중');
+    const dbs = []; let seq = 400;
+    const nDb = cid === 'C1' ? 140 : 40;
+    for (let i = 0; i < nDb; i++) {
+      const p = r.pick(sale); const regs = spRegionsOf(p); const dt = randDT(r, 75);
+      const roll = r(); const st = roll < .22 ? '등록' : roll < .5 ? '공급 가능' : roll < .88 ? '공급 완료' : roll < .93 ? 'AS 처리' : roll < .96 ? 'AS 승인' : '삭제';
+      const d = parseD(dt); const no = `S-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${String(seq++).padStart(4, '0')}`;
+      const nm = fakeName(r);
+      dbs.push({
+        id: no, no, regAt: dt, prod: p.code, region: r.pick(regs), name: nm, phone: fakePhone(r), birth: `19${r.int(62, 99)}.${pad(r.int(1, 12))}.${pad(r.int(1, 28))}`, gender: r() < .5 ? '남' : '여',
+        addr: '', email: '', visit: r() < .2 ? ymd(addD(TODAY, r.int(1, 14))) + ' 14:00' : '', memo: r() < .5 ? '저녁 7시 이후 통화 희망' : '', etc: '', premium: r() < .3 ? `월 ${r.int(5, 30)}만원` : '',
+        status: st, dup: r() < .1 ? '중복 의심' : '정상', method: r() < .7 ? 'Excel' : '단건', supplyTo: ['공급 완료', 'AS 처리', 'AS 승인'].includes(st) ? r.pick(orgs) : '', supplyAt: ['공급 완료', 'AS 처리', 'AS 승인'].includes(st) ? ymd(addD(d, r.int(1, 4))) : '',
+        ev: [], hist: [{ at: dt, what: `${'등록'} (${'단건'})`, by: me.name }], afterAdd: false
+      });
+    }
+    const files = []; let fseq = 1;
+    dbs.forEach(db => {
+      if (db.status === '삭제') return;
+      const k = r(); if (k < .25) return;
+      const n = k < .85 ? 1 : 2;
+      for (let j = 0; j < n; j++) {
+        const img = r() < .3; const f = { id: `F${cid}${fseq++}`, kind: img ? '이미지' : '녹취', name: `${db.name}${db.phone.slice(-4)}${j ? '_' + (j + 1) : ''}.${img ? 'jpg' : 'm4a'}`, size: img ? r.int(300, 2400) * 1024 : r.int(800, 9000) * 1024, at: db.regAt, db: db.id, st: '연결됨', after: false, dur: img ? 0 : r.int(40, 420) };
+        files.push(f); db.ev.push(f.id);
+      }
+    });
+    for (let j = 0; j < 6; j++) { const img = r() < .3; files.push({ id: `F${cid}${fseq++}`, kind: img ? '이미지' : '녹취', name: j < 3 ? `${fakeName(r)}${r.int(1000, 9999)}.${img ? 'png' : 'mp3'}` : `녹취_${ymd(addD(TODAY, -j)).replace(/\./g, '')}_${j}.${img ? 'jpg' : 'wav'}`, size: r.int(500, 8000) * 1024, at: randDT(r, 10), db: '', st: '미연결', after: false, dur: img ? 0 : r.int(40, 300) }); }
+
+    const orders = []; const nO = cid === 'C1' ? 26 : 8;
+    const ordSt = ['신청', '신청', '신청', '입금 대기', '입금 대기', '결제 완료', '결제 완료', '결제 완료', '결제 완료', '반려', '취소', '종료', '종료'];
+    for (let i = 0; i < nO; i++) {
+      const p = r.pick(sale); const dt = randDT(r, 40); const d = parseD(dt); const st = i < 3 ? '신청' : r.pick(ordSt);
+      const regs = p.mode === '권역' ? p.groups.slice(0, r.int(1, p.groups.length)) : p.sido.slice(0, r.int(1, 2));
+      const req = regs.map(g => ({ r: g, qty: r.pick([10, 20, 30, 50]) }));
+      const appr = ['신청', '반려', '취소'].includes(st) && st !== '취소' ? null : req.map(x => ({ r: x.r, qty: st === '종료' || r() < .7 ? x.qty : Math.max(5, x.qty - 10) }));
+      const confirmed = appr ? appr.reduce((a, b) => a + b.qty, 0) : 0;
+      const firstDone = st === '종료' ? confirmed : st === '결제 완료' ? Math.floor(confirmed * r.pick([0, .3, .5, .8])) : 0;
+      const asC = st === '결제 완료' && r() < .4 ? r.int(1, 3) : 0;
+      orders.push({
+        id: `O-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${String(20 + i).padStart(3, '0')}`, at: dt, org: r.pick(orgs), prod: p.code, mode: p.mode, price: p.price, req, appr,
+        status: st, approveDue: ymd(addD(d, 2)), payDue: appr ? ymd(addD(d, 5)) : '', bank: appr ? { bank: '국민은행', acct: '123401-04-567890', holder: '(주)스마트DB' } : null,
+        reqMemo: r() < .4 ? '평일 오전 공급 희망' : '', rejReason: st === '반려' ? { kind: '재고 부족', detail: '해당 권역 재고가 부족합니다' } : null,
+        led: { confirmed, firstDone, asConfirmed: asC, asDone: 0 }, payInfo: ['결제 완료', '종료'].includes(st) ? { date: ymd(addD(d, 2)), payer: '한빛GA', memo: '', by: me.name, at: ymdhm(addD(d, 2)) } : null,
+        hist: [{ at: dt, what: '구매 신청', by: '구매자' }].concat(appr ? [{ at: ymdhm(addD(d, 1)), what: '승인 (' + confirmed + '건)', by: me.name }] : []).concat(st === '반려' ? [{ at: ymdhm(addD(d, 1)), what: '반려 — 재고 부족', by: me.name }] : [])
+      });
+    }
+    const asr = []; const supplied = dbs.filter(x => ['공급 완료', 'AS 처리', 'AS 승인'].includes(x.status));
+    for (let i = 0; i < (cid === 'C1' ? 12 : 4); i++) {
+      const db = supplied[i * 3 % supplied.length]; const dt = randDT(r, 14); const round = i % 5 === 0 ? 2 : 1;
+      const st = i < 6 ? '심사 대기' : i < 9 ? '승인' : '반려';
+      const reason = r.pick(SP_ASR);
+      const prev = round > 1 ? [{ round: 1, at: ymdhm(addD(parseD(dt), -3)), reason, desc: '통화 시 결번 안내 멘트', files: 1, result: '반려', opinion: '녹취에서 결번 확인 불가 — 통화 연결됨', by: me.name }] : [];
+      asr.push({ id: `AS-${cid}-${i + 1}`, db: db.id, reason, desc: reason === '기타' ? '고객이 상담 신청 사실 없다고 함' : '3회 이상 통화했으나 ' + reason, round, files: r.int(1, 3), status: st, at: dt, org: db.supplyTo || orgs[0], prev, opinion: st === '심사 대기' ? '' : st === '승인' ? '증빙 확인 — AS 승인' : '기간 경과 · 증빙 부족' });
+      if (st === '승인') db.status = 'AS 승인';
+    }
+    co[cid] = { dbs, files, orders, asr };
+  });
+  const notis = [
+    { id: 'n1', t: '한빛GA 구매 요청 3건', s: '보장분석 상담 DB', at: randDT(R, 0), go: 'c-orders', co: 'C1', read: false },
+    { id: 'n2', t: '한빛GA AS 신청 2건', s: '실손 리모델링 DB', at: randDT(R, 0), go: 'c-as', co: 'C1', read: false },
+    { id: 'n3', t: '우리라이프GA 계약 신청', s: '', at: randDT(R, 1), go: 'contracts', read: false },
+    { id: 'n4', t: '한빛GA 계약 문서 보내기', s: '', at: randDT(R, 1), go: 'contracts', read: true },
+    { id: 'n5', t: '미래GA AS 재신청', s: '보장분석 상담 DB', at: randDT(R, 3), go: 'c-as', co: 'C2', read: true }
+  ];
+  return { me, products, cos, co, notis, readOrd: false, readAs: false, audit: [] };
+}
+
+/* =========================================================
+   공급업체 ① 통합 Portal (sup_main.js) — SUP-00-2 · ME · PW · 02 · 03 · 40 · 36 · 37 · 38 · 41 · 42 · 43
+   ========================================================= */
+const spProd = code => D.products.find(p => p.code === code) || { name: code, code };
+
+/* ---------- SUP-00-2 첫 로그인 설정 ---------- */
+function spSetup() {
+  const m = D.me;
+  return {
+    t: '첫 로그인 — 업체 정보 · 비밀번호 설정', s: '업체 정보는 모두 선택이에요. 넣은 칸만 바뀌고 비우면 지금 값이 그대로 남습니다. 비밀번호는 꼭 새로 정해 주세요.',
+    b: `<div class="steps"><div class="s dn">1 계정 생성</div><div class="s on">2 업체 정보 · 비밀번호</div><div class="s">3 상품 등록</div><div class="s">4 DB 등록</div><div class="s">5 이용 시작</div></div>
+    <div class="grid2" id="stf" style="align-items:start"><div class="card p"><h3>업체 기본정보 <span class="mut" style="font-size:12px;font-weight:600">모두 선택</span></h3>
+      <div class="grid2">${fi('업체명', `<input class="inp" value="${esc(m.company)}" readonly>`, { hint: '통합 전산관리자가 입력 — 조회만' })}${fi('사업자등록번호', `<input class="inp" value="${fmtBiz(m.biz)}" readonly>`)}
+      ${fi('대표명', inp('ceo', '', m.ceo || '대표 이름'))}${fi('대표 연락처', inp('ceoPhone', '', m.ceoPhone ? fmtPhone(m.ceoPhone) : '010-0000-0000'))}
+      ${fi('업체 주소', inp('addr', '', m.addr || '주소'), { full: 1 })}${fi('담당자', inp('mgr', '', m.mgr || '담당자 이름'))}${fi('담당자 연락처', inp('mgrPhone', '', m.mgrPhone ? fmtPhone(m.mgrPhone) : ''))}
+      ${fi('담당자 이메일', inp('email', '', m.email || 'name@company.com'), { full: 1 })}</div></div>
+      <div class="card p"><h3>새 비밀번호 <span class="q red">*</span></h3>
+      ${fi('새 비밀번호', `<input class="inp" type="password" name="np" placeholder="새 비밀번호">`, { req: 1, hint: '8~64자 · 공백 없음 · 영문/숫자/기호 중 2가지 이상 · 아이디 · 휴대폰 · 현재 비밀번호와 다르게' })}
+      ${fi('새 비밀번호 확인', `<input class="inp" type="password" name="np2" placeholder="한 번 더">`, { req: 1 })}
+      <div class="note g">저장하기 전에는 다른 메뉴가 잠겨 있어요 (내 정보 · 설정 · 비밀번호 변경만 열림).</div>
+      <div class="row mt16" style="justify-content:flex-end"><button class="btn pri" data-a="st-save">저장하고 시작</button></div></div></div>`
+  };
+}
+ACT['st-save'] = () => {
+  const root = $('#stf'), o = fd(root);
+  if (!need(o, { np: '새 비밀번호', np2: '새 비밀번호 확인' }, root)) return;
+  const e = pwRule(o.np); if (e) { err(e); return; }
+  if (o.np !== o.np2) { err('새 비밀번호가 서로 다릅니다'); return; }
+  if (o.np === D.me.loginId || o.np.replace(/\D/g, '') === D.me.phone) { err('아이디 · 휴대폰 번호와 다른 비밀번호를 써 주세요'); return; }
+  ['ceo', 'ceoPhone', 'addr', 'mgr', 'mgrPhone', 'email'].forEach(k => { if (o[k]) D.me[k] = /Phone/.test(k) ? o[k].replace(/\D/g, '') : o[k]; });
+  D.me.setup = true; save(); toast('설정을 마쳤습니다. 이제 상품을 등록해 보세요', { next: { l: '상품 등록', to: 'product-new' } }); go('me');
+};
+
+/* ---------- SUP-ME / SUP-PW ---------- */
+function spMe() {
+  const m = D.me;
+  return {
+    t: '내 정보', s: '조회만 할 수 있어요. 로그인 인증 휴대폰은 통합 전산관리자가 바꿉니다.',
+    a: btn(`${ic('key')} 비밀번호 변경`, 'go', 'data-to="pw"', 'pri'),
+    b: `${m.setup ? '' : `<div class="note o mb12 row sb2"><span>첫 로그인 설정을 아직 마치지 않았어요. 설정 전에는 내 정보 · 설정 · 비밀번호 변경만 열립니다.</span>${btn('설정하기', 'go', 'data-to="setup"', 'sm acc')}</div>`}
+    <div class="grid2" style="align-items:start"><div class="card p"><h3>${ic('user')} 계정</h3>${kv([['아이디', `<b>${m.loginId}</b>`], ['업체명', esc(m.company)], ['마지막 로그인', m.last], ['설정 상태', m.setup ? chip('첫 로그인 설정 완료', 'g') : chip('설정 전', 'o')], ['인증 휴대폰', maskPhone(m.phone) + ' <span class="mut">(변경은 통합 전산관리자)</span>']])}</div>
+    <div class="card p"><h3>${ic('bld')} 업체 정보</h3>${kv([['사업자등록번호', fmtBiz(m.biz)], ['대표', esc(m.ceo)], ['대표 연락처', fmtPhone(m.ceoPhone)], ['주소', esc(m.addr)], ['담당자', esc(m.mgr)], ['담당자 이메일', esc(m.email)]])}</div></div>`
+  };
+}
+
+/* ---------- SUP-02 상품 목록 ---------- */
+const spNextSt = s => s === '준비중' ? ['판매중', '일시중지'] : s === '판매중' ? ['일시중지'] : s === '일시중지' ? ['판매중'] : [];
+function spProducts() {
+  return {
+    t: '상품 목록', s: '판매할 DB 상품을 등록하고 판매 상태를 관리합니다. 처음 판매중 · 일시중지가 될 때부터 GA 설치본에 상품이 전달돼요.',
+    a: btn(`${ic('plus')} 상품 등록`, 'go', 'data-to="product-new"', 'pri'),
+    b: LIST('prod', {
+      rows: D.products,
+      cards: [{ k: 'all', l: '전체' }, { k: '판매중', l: '판매중', fn: r => r.status === '판매중' }, { k: '준비중', l: '준비중', fn: r => r.status === '준비중' }, { k: '일시중지', l: '일시중지', fn: r => r.status === '일시중지' }],
+      filters: [{ k: 'type', l: 'DB 유형', opts: SP_DBTYPES }, { k: 'as', l: 'AS', opts: [['가능', 'AS 가능'], ['불가', 'AS 불가']] }],
+      search: { ph: '상품코드 · 상품명', keys: ['code', 'name'] }, defSort: { k: 'createdAt', d: -1 },
+      click: r => `data-a="pd-view" data-id="${r.id}"`,
+      cols: [
+        { k: 'code', l: '상품코드', r: r => `<span class="mut">${r.code}</span>` }, { k: 'name', l: '상품명', r: r => `<b>${esc(r.name)}</b><div class="mut" style="font-size:11.5px">${r.type} · ${r.inout} · ${r.perm}</div>` },
+        { k: 'status', l: '판매상태', r: r => { const nx = spNextSt(r.status); return `<div class="row" data-a="noop">${spProdChip(r.status)}${nx.length ? `<select class="fsel" style="height:28px" data-ch="pd-st" data-id="${r.id}"><option value="">변경</option>${nx.map(s => `<option>${s}</option>`).join('')}</select>` : ''}</div>`; } },
+        { k: 'price', l: '가격(건당)', al: 'r', r: r => won(r.price) }, { k: 'region', l: '판매 지역', sort: false, r: r => spRegionLabel(r) },
+        { k: 'as', l: 'AS', r: r => r.as === '불가' ? chip('AS 불가', 'r') : chip('가능', 'g') }, { k: 'createdAt', l: '등록일' },
+        { k: 'act', l: '', sort: false, r: r => r.status === '준비중' ? `<div class="row">${btn('수정', 'go', `data-to="product-edit/${r.id}"`, 'xs')}${btn('삭제', 'pd-del', `data-id="${r.id}"`, 'xs dan')}</div>` : '' }
+      ]
+    })
+  };
+}
+Object.assign(ACT, {
+  'pd-st': el => {
+    const p = spProd(el.dataset.id), to = el.value; if (!to) return;
+    const go1 = () => { const from = p.status; p.status = to; p.hist.unshift({ at: nowStr(), what: `판매상태 ${from} → ${to}`, by: D.me.name }); save(); rerender(); toast(`${p.name}: ${to}(으)로 바꿨습니다${from === '준비중' ? ' — GA 설치본에 상품이 전달됩니다' : ''}`); };
+    if (p.status === '준비중') confirmBox({ title: '판매 시작', msg: `${p.name}을(를) ${to}(으)로 바꿉니다.\n한 번 바꾸면 준비중으로 되돌릴 수 없고, 상품 수정도 할 수 없어요.`, ok: '바꾸기', onOk: go1 }); else go1();
+    el.value = '';
+  },
+  'pd-del': el => { const p = spProd(el.dataset.id); confirmBox({ title: '상품 삭제', msg: `${p.code} ${p.name}을(를) 삭제합니다. 준비중 상품만 지울 수 있어요.`, danger: true, ok: '삭제', onOk: () => { D.products = D.products.filter(x => x !== p); save(); rerender(); toast('삭제했습니다'); } }); },
+  'pd-view': el => {
+    const p = spProd(el.dataset.id);
+    modal({
+      title: `${esc(p.name)}`, id: p.code, size: 'lg',
+      body: `<div class="row mb12">${spProdChip(p.status)} ${p.as === '불가' ? chip('AS 불가', 'r') : ''} <span class="mut">등록일 ${p.createdAt}</span></div>
+        <div class="grid2"><div class="card p"><h3>상품 설명</h3>${kv([['간단 설명', esc(p.desc)], ['DB 유형', p.type], ['유입 방식', p.inout], ['퍼미션', `마케팅 동의 확보 · ${p.perm}`], ['주요 연령대', p.ages.join(', ')], ['수집경로', p.path], ['제공 고객정보', p.fields.join(', ')], ['DB 특징', esc(p.feature)]])}</div>
+        <div class="card p"><h3>판매 · AS 조건</h3>${kv([['판매 지역', spRegionLabel(p)], ['포함 지역', spRegionsOf(p).join(', ')], ['판매가', won(p.price) + ' / 건'], ['구매수량', `${p.min}건 ~ ${p.max ? p.max + '건' : '제한 없음'}`], ['예상 공급', `입금 완료일부터 ${p.sd}~${p.ed}일`], ['공급 요일', (p.days.join(' · ') || '월~금') + (p.bizOnly ? ' · 영업일만' : '')],
+          ['AS', p.as === '가능' ? `${p.asBase} 기준 ${p.asDays}일 · ${p.asReasons.join(', ')}` : `불가 — ${esc(p.asReason || '')}`]])}</div></div>
+        <div class="card p mt12"><h3>변경 이력</h3>${p.hist.length ? p.hist.map(h => `<div class="row" style="padding:4px 0"><span class="mut">${h.at}</span> ${esc(h.what)} <span class="mut">· ${esc(h.by)}</span></div>`).join('') : '<div class="mut">아직 없습니다</div>'}</div>`,
+      foot: `${p.status === '준비중' ? `<button class="btn l dan" data-a="pd-del2" data-id="${p.id}">삭제</button><button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="pd-edit2" data-id="${p.id}">수정</button>` : `<span class="l mut" style="font-size:12px">판매 시작 후에는 수정할 수 없어요</span><button class="btn" data-a="m-close">닫기</button>`}`
+    });
+  },
+  'pd-edit2': el => { closeModal(); go('product-edit/' + el.dataset.id); },
+  'pd-del2': el => { closeModal(); ACT['pd-del'](el); }
+});
+
+/* ---------- SUP-03 상품 등록 · 수정 (한 페이지) ---------- */
+function spProductForm(id) {
+  const edit = !!id; const p0 = edit ? spProd(id) : null;
+  if (edit && (!p0 || p0.status !== '준비중')) return { t: '수정할 수 없는 상품', b: '<div class="card p">판매중 · 일시중지 상품은 수정할 수 없어요. <a data-a="go" data-to="products">상품 목록</a></div>' };
+  const key = 'pf-' + (id || 'new');
+  if (!UI.tmp[key]) UI.tmp[key] = JSON.parse(JSON.stringify(p0 || { name: '', desc: '', type: '', inout: '인바운드', perm: '녹취', ages: [], path: '', fields: ['이름', '연락처', '지역'], feature: '', mode: '권역', groups: [], sido: [], price: '', min: 1, max: '', sd: 1, ed: 3, days: ['월', '화', '수', '목', '금'], bizOnly: true, as: '가능', asBase: '배분일', asDays: 7, asReasons: [], asDetail: '', asReason: '', mat: '' }));
+  const f = UI.tmp[key];
+  const ck = (arr, v) => arr.includes(v);
+  const incl = f.mode === '권역' ? [...new Set(f.groups.flatMap(g => SP_RGROUPS[g]))] : f.sido;
+  return {
+    menu: 'products', crumb: ['공급업체 통합 Portal', '상품', edit ? '상품 수정' : '상품 등록'],
+    t: edit ? `상품 수정 — ${esc(p0.code)}` : '상품 등록', s: '기본정보 · 상품 설명 → 판매 지역 → 판매조건 · 공급 · AS 조건을 한 화면에서 입력합니다. 동의 · 퍼미션을 확보한 DB만 상품으로 등록할 수 있어요.',
+    a: btn(`${ic('back')} 상품 목록`, 'pf-back', `data-k="${key}"`) + btn(edit ? '저장' : '등록', 'pf-save', `data-k="${key}" data-id="${id || ''}"`, 'pri'),
+    b: `<div class="row mb12" style="position:sticky;top:64px;z-index:5;background:var(--bg);padding:6px 0">${['1 기본정보 · 설명', '2 판매 지역', '3 판매 · AS 조건'].map((l, i) => `<a class="tg" data-a="pf-jump" data-v="pf-s${i + 1}">${l}</a>`).join('')}</div>
+    <div id="pff" data-k="${key}">
+    <div class="card p" id="pf-s1"><h3><span class="chip t">1/3</span> 기본정보 · 상품 설명</h3>
+      <div class="grid2">${fi('상품명', `<input class="inp" id="pf-name" name="name" value="${esc(f.name)}" placeholder="예: 보장분석 상담 DB" data-in="pf-in">`, { req: 1 })}
+      ${fi('상품코드', `<input class="inp" value="${edit ? p0.code : '등록할 때 자동 부여'}" readonly>`)}
+      ${fi('간단 설명', `<input class="inp" id="pf-desc" name="desc" value="${esc(f.desc)}" placeholder="선택" data-in="pf-in">`, { full: 1 })}
+      ${fi('DB 유형', `<select class="inp" name="type" data-ch="pf-in"><option value="">선택</option>${SP_DBTYPES.map(t => `<option ${f.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`, { req: 1 })}
+      ${fi('유입 방식', `<div class="seg">${['인바운드', '아웃바운드'].map(v => `<button class="${f.inout === v ? 'on' : ''}" data-a="pf-set" data-f="inout" data-v="${v}">${v}</button>`).join('')}</div>`, { req: 1 })}
+      ${fi('마케팅 동의', `<div style="padding-top:8px">${chip('확보', 'g')} <span class="mut" style="font-size:12px">미확보 DB는 등록할 수 없어요</span></div>`)}
+      ${fi('퍼미션 확보 방식', `<div class="seg">${['녹취', '서면'].map(v => `<button class="${f.perm === v ? 'on' : ''}" data-a="pf-set" data-f="perm" data-v="${v}">${v}</button>`).join('')}</div>`, { req: 1 })}
+      ${fi('주요 연령대', `<div class="chips">${SP_AGES.map(a => `<span class="tg ${ck(f.ages, a) ? 'on' : ''}" data-a="pf-arr" data-f="ages" data-v="${a}">${a}</span>`).join('')}</div>`, { req: 1 })}
+      ${fi('수집경로', `<select class="inp" name="path" data-ch="pf-in"><option value="">선택</option>${SP_PATHS.map(t => `<option ${f.path === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`, { req: 1 })}
+      ${fi('제공 고객정보', `<div class="chips">${SP_FIELDS.map(a => { const fix = ['이름', '연락처', '지역'].includes(a); return `<span class="tg ${ck(f.fields, a) ? 'on' : ''}" ${fix ? 'style="opacity:.75" title="필수 항목"' : `data-a="pf-arr" data-f="fields" data-v="${a}"`}>${a}${fix ? ' (필수)' : ''}</span>`; }).join('')}</div>`, { full: 1 })}
+      ${fi('DB 특징', `<textarea class="inp" id="pf-feature" name="feature" data-in="pf-in" placeholder="예: 최근 7일 이내 수집 · 본인 확인 통화 완료">${esc(f.feature)}</textarea>`, { full: 1 })}
+      ${fi('소개자료', `<div class="ig"><input class="inp" value="${esc(f.mat || '')}" placeholder="상품설명서 · TA 스크립트 (선택)" readonly><button class="btn" data-a="pf-file">파일 선택</button></div>`, { full: 1 })}</div></div>
+
+    <div class="card p mt12" id="pf-s2"><h3><span class="chip t">2/3</span> 판매 지역</h3>
+      ${fi('구매자 지역 선택 방식', `<div class="seg">${[['권역', '권역 선택'], ['개별', '개별 지역 선택']].map(([v, l]) => `<button class="${f.mode === v ? 'on' : ''}" data-a="pf-set" data-f="mode" data-v="${v}">${l}</button>`).join('')}</div>`, { req: 1, hint: f.mode === '권역' ? '구매자가 판매 권역 중 하나를 골라 사고, 권역 안 어느 지역 DB든 공급돼요' : '구매자가 포함 지역 시 · 도 하나를 골라 삽니다' })}
+      ${f.mode === '권역' ? fi('판매 권역 (여러 개)', `<div class="chips">${Object.keys(SP_RGROUPS).map(g => `<span class="tg ${ck(f.groups, g) ? 'on' : ''}" data-a="pf-arr" data-f="groups" data-v="${g}">${g}</span>`).join('')}</div>`, { req: 1, hint: '기본 그룹(통합 전산관리자가 관리)만 고를 수 있어요 · 업체 그룹은 추후' })
+        : fi('판매 시 · 도', `<div class="chips">${SIDO.map(g => `<span class="tg ${ck(f.sido, g) ? 'on' : ''}" data-a="pf-arr" data-f="sido" data-v="${g}">${g}</span>`).join('')}</div>`, { req: 1 })}
+      ${fi('포함 지역', `<div class="chips">${incl.length ? incl.map(s => chip(s, 'ln')).join('') : '<span class="mut">아직 없음</span>'}</div>`, { hint: '겹치는 지역은 한 번만 계산 · 보기 전용' })}</div>
+
+    <div class="card p mt12" id="pf-s3"><h3><span class="chip t">3/3</span> 판매조건 · 공급 · AS 조건</h3>
+      <div class="grid3">${fi('판매가 (건당)', `<div class="ig"><input class="inp" id="pf-price" name="price" type="number" value="${esc(f.price)}" data-in="pf-in"><span style="align-self:center">원</span></div>`, { req: 1 })}
+      ${fi('최소 구매수량', `<input class="inp" id="pf-min" name="min" type="number" value="${esc(f.min)}" data-in="pf-in">`, { req: 1 })}
+      ${fi('최대 구매수량', `<input class="inp" id="pf-max" name="max" type="number" value="${esc(f.max)}" placeholder="비우면 제한 없음" data-in="pf-in">`)}
+      ${fi('예상 공급 시작 (입금 완료일부터)', `<div class="ig"><input class="inp" id="pf-sd" name="sd" type="number" value="${esc(f.sd)}" data-in="pf-in"><span style="align-self:center">일</span></div>`, { req: 1 })}
+      ${fi('예상 공급 완료', `<div class="ig"><input class="inp" id="pf-ed" name="ed" type="number" value="${esc(f.ed)}" data-in="pf-in"><span style="align-self:center">일</span></div>`, { req: 1, hint: '완료 ≥ 시작' })}
+      ${fi('판매 지역', `<div style="padding-top:8px;font-size:12.5px">${f.mode === '권역' ? (f.groups.join(' · ') || '—') + ' (권역 선택)' : (f.sido.join(' · ') || '—') + ' (개별)'}</div>`)}</div>
+      ${fi('공급 가능 요일', `<div class="row w">${WD.slice(1).concat('일').map(d => `<span class="tg ${ck(f.days, d) ? 'on' : ''}" data-a="pf-arr" data-f="days" data-v="${d}">${d}</span>`).join('')}<label class="chk" style="margin-left:12px"><input type="checkbox" ${f.bizOnly ? 'checked' : ''} data-ch="pf-biz"> 영업일에만 제공 (공휴일 · 대체공휴일 제외)</label></div>`)}
+      <div class="fsec"><h4>AS 제공</h4>
+      <div class="seg mb12">${['가능', '불가'].map(v => `<button class="${f.as === v ? 'on' : ''}" data-a="pf-set" data-f="as" data-v="${v}">AS ${v}</button>`).join('')}</div>
+      ${f.as === '가능' ? `<div class="grid3">${fi('AS 기간 기준', `<div class="seg">${['배분일', '영업일'].map(v => `<button class="${f.asBase === v ? 'on' : ''}" data-a="pf-set" data-f="asBase" data-v="${v}">${v}</button>`).join('')}</div>`, { req: 1 })}
+        ${fi('AS 기간', `<div class="ig"><input class="inp" id="pf-asd" name="asDays" type="number" value="${esc(f.asDays)}" data-in="pf-in"><span style="align-self:center">일</span></div>`, { req: 1 })}</div>
+        ${fi('인정 사유 (여러 개)', `<div class="chips">${SP_ASR.map(a => `<span class="tg ${ck(f.asReasons, a) ? 'on' : ''}" data-a="pf-arr" data-f="asReasons" data-v="${a}">${a}</span>`).join('')}</div>`, { req: 1 })}
+        ${fi('사유별 상세 조건 · 필요 증빙', `<textarea class="inp" id="pf-asdetail" name="asDetail" data-in="pf-in" placeholder="예: 결번은 통화 녹취로 확인 가능한 경우만 인정">${esc(f.asDetail)}</textarea>`)}
+        ${fi('첨부파일', `<div class="ig"><input class="inp" placeholder="AS 기준표 · 증빙 예시 (선택)" readonly><button class="btn" data-a="pf-file">파일 선택</button></div>`)}`
+        : fi('AS 불가 사유', `<input class="inp" id="pf-asr" name="asReason" value="${esc(f.asReason)}" placeholder="예: 저단가 상품 — AS 제외" data-in="pf-in">`, { req: 1, hint: '목록과 구매 화면에 "AS 불가"로 표시됩니다' })}</div></div>
+    <div class="row mt16" style="justify-content:flex-end">${btn('취소', 'pf-back', `data-k="${key}"`)}${btn(edit ? '저장' : '등록', 'pf-save', `data-k="${key}" data-id="${id || ''}"`, 'pri')}</div></div>`
+  };
+}
+const pfCur = () => UI.tmp[$('#pff').dataset.k];
+Object.assign(ACT, {
+  'pf-jump': el => { const t = document.getElementById(el.dataset.v); if (t) window.scrollTo({ top: t.offsetTop - 110, behavior: 'smooth' }); },
+  'pf-in': el => { const f = pfCur(); f[el.name] = el.value; f._dirty = true; },
+  'pf-set': el => { const f = pfCur(); f[el.dataset.f] = el.dataset.v; f._dirty = true; rerender(); },
+  'pf-arr': el => { const f = pfCur(), a = f[el.dataset.f], v = el.dataset.v; f[el.dataset.f] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; f._dirty = true; rerender(); },
+  'pf-biz': el => { pfCur().bizOnly = el.checked; },
+  'pf-file': () => { const f = pfCur(); f.mat = '상품설명서_' + (f.name || '신규') + '.pdf'; toast('파일을 첨부했습니다 (데모)'); rerender(); },
+  'pf-back': el => { const f = UI.tmp[el.dataset.k]; const leave = () => { delete UI.tmp[el.dataset.k]; go('products'); }; if (f && f._dirty) confirmBox({ title: '입력 중인 내용이 있어요', msg: '저장하지 않고 상품 목록으로 갈까요?', ok: '나가기', onOk: leave }); else leave(); },
+  'pf-save': el => {
+    const f = UI.tmp[el.dataset.k]; const miss = [];
+    if (!f.name) miss.push('상품명'); if (!f.type) miss.push('DB 유형'); if (!f.ages.length) miss.push('주요 연령대'); if (!f.path) miss.push('수집경로');
+    if (f.mode === '권역' ? !f.groups.length : !f.sido.length) miss.push('판매 지역');
+    if (!(+f.price > 0)) miss.push('판매가'); if (!(+f.min > 0)) miss.push('최소 구매수량'); if (!(+f.sd >= 0) || f.sd === '') miss.push('공급 시작'); if (!(+f.ed >= 0) || f.ed === '') miss.push('공급 완료');
+    if (f.as === '가능') { if (!(+f.asDays > 0)) miss.push('AS 기간'); if (!f.asReasons.length) miss.push('AS 인정 사유'); } else if (!f.asReason) miss.push('AS 불가 사유');
+    if (!f.days.length && !f.bizOnly) miss.push('공급 가능 요일');
+    if (miss.length) { err('필수 항목을 확인해 주세요 — ' + miss.join(', ')); return; }
+    if (f.max !== '' && +f.max < +f.min) { err('최대 구매수량은 최소보다 커야 해요'); return; }
+    if (+f.ed < +f.sd) { err('공급 완료일은 시작일보다 같거나 늦어야 해요'); return; }
+    const clean = { ...f, price: +f.price, min: +f.min, max: f.max === '' ? '' : +f.max, sd: +f.sd, ed: +f.ed, asDays: +f.asDays }; delete clean._dirty;
+    if (el.dataset.id) { const p = spProd(el.dataset.id); Object.assign(p, clean); p.hist.unshift({ at: nowStr(), what: '상품 수정', by: D.me.name }); toast('저장했습니다', { next: { l: '상품 목록', to: 'products' } }); }
+    else {
+      const n = Math.max(...D.products.map(p => +p.code.slice(2)), 1000) + 1;
+      D.products.push({ ...clean, id: 'P-' + n, code: 'P-' + n, status: '준비중', createdAt: todayStr(), hist: [{ at: nowStr(), what: '상품 등록', by: D.me.name }] });
+      toast(`P-${n} 상품을 등록했습니다 — 판매 시작은 목록에서 판매상태를 바꾸세요`, { next: { l: '상품 목록', to: 'products' } });
+    }
+    delete UI.tmp[el.dataset.k]; save(); go('products');
+  }
+});
+
+/* ---------- SUP-40 구매 알림 · SUP-36 AS 알림 (개인정보 없는 사본) ---------- */
+function spAllOrders() { return D.cos.filter(c => D.co[c.id]).flatMap(c => D.co[c.id].orders.map(o => ({ ...o, coId: c.id, coName: c.name, id: c.id + o.id, oid: o.id }))); }
+function spAllAs() { return D.cos.filter(c => D.co[c.id]).flatMap(c => D.co[c.id].asr.map(a => ({ ...a, coId: c.id, coName: c.name, id: c.id + a.id, aid: a.id, prodName: spProd((D.co[c.id].dbs.find(d => d.id === a.db) || {}).prod).name }))); }
+function spAlerts(kind) {
+  const ord = kind === 'ord'; const rows = ord ? spAllOrders() : spAllAs();
+  const unread = ord ? (D.readOrd ? 0 : rows.filter(r => ['신청'].includes(r.status)).length) : (D.readAs ? 0 : rows.filter(r => r.status === '심사 대기').length);
+  return {
+    t: ord ? '구매 알림' : 'AS 알림', s: ord ? '모든 공급 회사의 구매 요청을 모아 봅니다 (조회만). 구매자 이름 · 연락처는 여기 표시하지 않아요.' : '모든 공급 회사의 AS 신청을 모아 봅니다 (조회만). 고객명 · 연락처 · 증빙 파일은 표시하지 않아요.',
+    b: LIST(ord ? 'al-ord' : 'al-as', {
+      rows,
+      cards: ord ? [{ k: 'w1', l: '승인 대기', fn: r => r.status === '신청' }, { k: 'w2', l: '입금 확인 대기', fn: r => r.status === '입금 대기' }, { k: 'dn', l: '처리 완료', fn: r => ['결제 완료', '반려', '취소', '종료'].includes(r.status) }, { k: 'all', l: '전체' }]
+        : [{ k: 'w', l: '심사 대기', fn: r => r.status === '심사 대기' }, { k: 'dn', l: '처리 완료', fn: r => r.status !== '심사 대기' }, { k: 'all', l: '전체' }],
+      cardDef: ord ? 'w1' : 'w',
+      filters: [{ k: 'coId', l: '회사', opts: D.cos.filter(c => D.co[c.id]).map(c => [c.id, c.name]) }, { k: 'prod', l: '상품', opts: D.products.map(p => [p.code, p.name]), fn: (r, v) => ord ? r.prod === v : (D.co[r.coId].dbs.find(d => d.id === r.db) || {}).prod === v }],
+      date: { f: 'at', def: 'month' }, search: ord ? { ph: '주문번호', keys: ['oid'] } : { ph: 'DB번호 · AS 사유', keys: ['db', 'reason'] },
+      tools: `<span class="mut" style="align-self:center;font-size:12.5px">안 읽음 <b class="red">${unread}</b>건</span>${btn('모두 읽음 처리', 'al-read', `data-v="${kind}"`, 'sm')}`,
+      defSort: { k: 'at', d: -1 },
+      click: r => `data-a="al-open" data-co="${r.coId}" data-to="${ord ? 'c-order/' + r.oid : 'c-as-review/' + r.aid}"`,
+      cols: ord ? [
+        { k: 'at', l: '요청 시각', r: r => `<span class="mut">${r.at}</span>` }, { k: 'coName', l: '회사', r: r => `<b>${r.coName}</b>` }, { k: 'oid', l: '주문번호' },
+        { k: 'prod', l: '상품', r: r => esc(spProd(r.prod).name) }, { k: 'reg', l: '구매 지역', sort: false, r: r => r.req.map(x => x.r).join(', ') },
+        { k: 'qty', l: '수량', al: 'r', sv: r => r.req.reduce((a, b) => a + b.qty, 0), r: r => num(r.req.reduce((a, b) => a + b.qty, 0)) }, { k: 'amt', l: '금액', al: 'r', sv: r => r.req.reduce((a, b) => a + b.qty, 0) * r.price, r: r => won(r.req.reduce((a, b) => a + b.qty, 0) * r.price) },
+        { k: 'status', l: '상태', r: r => spOrdChip(r.status) }]
+        : [{ k: 'at', l: '신청 시각', r: r => `<span class="mut">${r.at}</span>` }, { k: 'coName', l: '회사', r: r => `<b>${r.coName}</b>` }, { k: 'db', l: 'DB번호' }, { k: 'prodName', l: '상품' },
+        { k: 'reason', l: 'AS 사유' }, { k: 'round', l: '차수', al: 'c', r: r => r.round + '차' }, { k: 'status', l: '상태', r: r => chip(r.status, r.status === '심사 대기' ? 'o' : r.status === '승인' ? 'g' : 'r') }]
+    }) + `<div class="note g mt12">행을 누르면 그 회사 Portal의 ${ord ? '주문 상세' : 'AS 심사'}로 들어갑니다. 회사 접속이 없으면 휴대폰 인증을 먼저 해요.</div>`
+  };
+}
+Object.assign(ACT, {
+  'al-read': el => { if (el.dataset.v === 'ord') D.readOrd = true; else D.readAs = true; save(); rerender(); toast('모두 읽음 처리했습니다 (업체 단위)'); },
+  'al-open': el => spEnter(el.dataset.co, el.dataset.to)
+});
+
+/* ---------- SUP-37 공급 회사 · SUP-38 회사 진입 인증 ---------- */
+function spCompanies() {
+  const rows = D.cos.filter(c => ['계약 중', '해지 신청', '해지 예정'].includes(c.st)).map(c => {
+    const x = D.co[c.id] || { orders: [], asr: [] };
+    const remain = x.orders.filter(o => o.status === '결제 완료').reduce((a, o) => a + (o.led.confirmed - o.led.firstDone) + (o.led.asConfirmed - o.led.asDone), 0);
+    return { ...c, prods: D.products.filter(p => p.status === '판매중').length, wOrd: x.orders.filter(o => o.status === '신청').length, wAs: x.asr.filter(a => a.status === '심사 대기').length, remain };
+  });
+  return {
+    t: '공급 회사', s: '계약이 맺어진 GA 회사만 보입니다. [들어가기]를 누르면 휴대폰 인증 뒤 그 회사의 공급 Portal로 들어가요 (매번 인증).',
+    b: LIST('cos', {
+      rows, noPage: true,
+      cards: [{ k: 'all', l: '전체' }, { k: 'on', l: '계약 중', fn: r => r.st === '계약 중' }, { k: 'term', l: '해지 신청 중', fn: r => r.st !== '계약 중' }],
+      search: { ph: '회사명', keys: ['name'] },
+      cols: [
+        { k: 'name', l: '회사명', r: r => `<b>${r.name}</b>` }, { k: 'st', l: '계약 상태', r: r => spCtChip(r.st) + (r.termDate ? `<div class="mut" style="font-size:11px">해지 희망 ${r.termDate}</div>` : '') },
+        { k: 'start', l: '거래 시작일' }, { k: 'prods', l: '공급 상품', al: 'r' }, { k: 'wOrd', l: '구매 요청 대기', al: 'r', r: r => r.wOrd ? `<b class="red">${r.wOrd}</b>` : '0' },
+        { k: 'wAs', l: 'AS 심사 대기', al: 'r', r: r => r.wAs ? `<b class="red">${r.wAs}</b>` : '0' }, { k: 'remain', l: '남은 공급', al: 'r', r: r => num(r.remain) },
+        { k: 'conn', l: '연결 상태', r: r => r.conn === '정상' ? chip('정상', 'g') : chip('연결 안 됨', 'r') }, { k: 'lastIn', l: '마지막 진입', r: r => `<span class="mut">${r.lastIn || '—'}</span>` },
+        { k: 'go', l: '', sort: false, r: r => r.conn === '정상' ? btn(`들어가기 ${ic('chev')}`, 'co-enter', `data-co="${r.id}"`, 'sm pri') : `<span class="mut" style="font-size:12px">설치본 점검 중</span>` }
+      ]
+    })
+  };
+}
+function spEnter(cid, to) {
+  const c = D.cos.find(x => x.id === cid);
+  if (SES.co === cid && SES.coExp > Date.now()) { go(to || 'c-home'); return; }
+  if (c.conn !== '정상') { err(`${c.name} 설치본이 연결되지 않아 들어갈 수 없어요`); return; }
+  modal({
+    title: '회사 진입 휴대폰 인증', id: 'SUP-38', size: 'sm',
+    body: `<div class="note mb12"><b>${esc(c.name)}</b> 공급 Portal로 들어갑니다. 아이디 · 비밀번호 없이 이 인증만으로 들어가요.</div>
+      <div class="lgn" style="min-height:0;background:none;padding:0;display:block"><div class="phone" style="width:100%"><span class="mut">인증 휴대폰</span><b>${maskPhone(D.me.phone)}</b></div></div>
+      ${fi('인증번호 6자리', `<div class="ig"><input class="inp" id="ce-code" maxlength="6" value="${Math.floor(100000 + Math.random() * 899999)}"><button class="btn" data-a="ce-resend">재전송</button></div>`, { hint: '<span class="red">남은 시간 3:00</span> · 데모용 번호가 채워져 있어요 · 재전송은 30초 뒤부터' })}`,
+    foot: `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="ce-ok" data-co="${cid}" data-to="${to || ''}">인증하고 들어가기</button>`
+  });
+}
+Object.assign(ACT, {
+  'co-enter': el => spEnter(el.dataset.co),
+  'ce-resend': () => { $('#ce-code').value = String(Math.floor(100000 + Math.random() * 899999)); toast('인증번호를 다시 보냈습니다 (데모)'); },
+  'ce-ok': el => {
+    const c = D.cos.find(x => x.id === el.dataset.co); closeModal(true);
+    SES.co = c.id; SES.coExp = Date.now() + 90 * 60000; c.lastIn = nowStr(); UI.ls = Object.fromEntries(Object.entries(UI.ls).filter(([k]) => !k.startsWith('c-'))); save();
+    toast(`${c.name} 공급 Portal에 들어왔습니다 — 접속은 90분 뒤 끝나요`); go(el.dataset.to || 'c-home');
+  }
+});
+
+/* ---------- SUP-41 계약 관리 · SUP-42 계약 신청 · SUP-43 해지 ---------- */
+function spContracts() {
+  const pendDocs = c => c.docs.filter(d => d.to === '공급업체' && d.st === '서명 대기').length;
+  return {
+    t: '계약 관리', s: 'GA 회사와 공급 계약을 맺고 계약 문서를 주고받습니다. 상대가 동의하면 계약이 성립해요.',
+    a: btn(`${ic('plus')} 계약 신청`, 'ct-new', '', 'pri'),
+    b: LIST('cts', {
+      rows: D.cos,
+      cards: [{ k: 'all', l: '전체' }, { k: 'on', l: '계약 중', fn: r => r.st === '계약 중' }, { k: 'agree', l: '동의 대기', fn: r => r.st === '동의 대기' || pendDocs(r) }, { k: 'req', l: '신청 중', fn: r => r.st === '신청 중' },
+      { k: 'term', l: '해지 신청', fn: r => ['해지 신청', '해지 예정'].includes(r.st) }, { k: 'end', l: '해지 · 거절', fn: r => ['해지', '거절', '취소', '만료'].includes(r.st) }],
+      filters: [{ k: 'dir', l: '신청 구분', opts: [['받음', '받은 신청'], ['보냄', '보낸 신청']] }],
+      search: { ph: '회사명 · 대리점 등록번호 · 계약번호', keys: ['name', 'reg', 'no'] },
+      click: r => r.st === '계약 전' ? '' : `data-a="go" data-to="contract/${r.id}"`,
+      cols: [
+        { k: 'name', l: '회사명', r: r => `<b>${r.name}</b>${pendDocs(r) ? ` ${chip('서명 요청 ' + pendDocs(r), 'o')}` : ''}` }, { k: 'reg', l: '대리점 등록번호', r: r => `<span class="mut">${r.reg}</span>` },
+        { k: 'no', l: '계약번호', r: r => r.no || '<span class="mut">—</span>' }, { k: 'st', l: '상태', r: r => spCtChip(r.st) }, { k: 'dir', l: '구분', r: r => r.dir ? (r.dir === '받음' ? '받은 신청' : '보낸 신청') : '—' },
+        { k: 'start', l: '계약 기간', r: r => r.st === '계약 전' ? '—' : `${r.start} ~ ${r.end || '해지할 때까지'}` },
+        {
+          k: 'act', l: '처리', sort: false, r: r => `<div class="row">${r.st === '동의 대기' ? btn('동의', 'ct-agree', `data-id="${r.id}"`, 'xs pri') + btn('거절', 'ct-reject', `data-id="${r.id}"`, 'xs dan') : ''}
+          ${r.st === '신청 중' ? btn('신청 취소', 'ct-cancel', `data-id="${r.id}"`, 'xs') : ''}${r.st === '계약 중' ? btn('해지 신청', 'ct-term', `data-id="${r.id}"`, 'xs dan') : ''}
+          ${r.st === '해지 신청' && r.termBy === '받음' ? btn('해지 동의', 'ct-term-agree', `data-id="${r.id}"`, 'xs dan') : ''}${r.st === '해지 신청' && r.termBy === '보냄' ? btn('해지 철회', 'ct-term-cancel', `data-id="${r.id}"`, 'xs') : ''}
+          ${['계약 전', '거절', '취소', '해지', '만료'].includes(r.st) ? btn('계약 신청', 'ct-new', `data-id="${r.id}"`, 'xs out') : ''}</div>`
+        }
+      ]
+    })
+  };
+}
+function spCtHist(c, what, by) { c.hist.unshift({ at: nowStr(), what, by: by || D.me.name }); }
+function spContract(id) {
+  const c = D.cos.find(x => x.id === id); if (!c) return { t: '없는 계약' };
+  const docSt = s => chip(s, { '서명 대기': 'o', '확인 대기': 'b', '체결 완료': 'g', '반려': 'r', '취소': '', '공유': 't' }[s] || '');
+  const docActs = d => {
+    const mine = d.from === '공급업체';
+    if (d.st === '서명 대기' && mine) return btn('보내기 취소', 'dc-act', `data-c="${c.id}" data-d="${d.id}" data-v="cancel"`, 'xs');
+    if (d.st === '서명 대기' && !mine) return btn('서명본 올리기', 'dc-act', `data-c="${c.id}" data-d="${d.id}" data-v="sign"`, 'xs pri') + btn('반려', 'dc-act', `data-c="${c.id}" data-d="${d.id}" data-v="reject"`, 'xs dan');
+    if (d.st === '확인 대기' && mine) return '<span class="mut" style="font-size:12px">GA 확인 대기</span>';
+    return '';
+  };
+  return {
+    menu: 'contracts', crumb: ['공급업체 통합 Portal', '계약 관리', '계약 상세'],
+    t: `계약 상세 — ${esc(c.name)}`, s: '계약 정보 · 이력과 계약 문서를 확인합니다. 같은 문서 목록이 GA 화면에도 보여요.',
+    a: btn(`${ic('back')} 계약 목록`, 'go', 'data-to="contracts"') + (c.st === '계약 중' ? btn('해지 신청', 'ct-term', `data-id="${c.id}"`, 'dan') : '') + (['계약 중', '동의 대기', '신청 중', '해지 신청'].includes(c.st) ? btn(`${ic('send')} 문서 보내기`, 'dc-new', `data-c="${c.id}"`, 'pri') : ''),
+    b: `<div class="grid2" style="grid-template-columns:1.2fr 1fr;align-items:start"><div class="card p"><h3>계약 정보</h3>${kv([['회사명', `<b>${c.name}</b>`], ['대리점 등록번호', c.reg], ['계약번호', c.no || '—'], ['상태', spCtChip(c.st)], ['구분', c.dir === '받음' ? '받은 신청' : '보낸 신청'], ['계약 기간', `${c.start} ~ ${c.end || '정하지 않음 (해지할 때까지)'}`], ['해지 내역', c.termReason ? `${c.termReason} · 희망일 ${c.termDate || '동의 즉시'}` : '—'], ['메모', esc(c.memo || '—')]])}</div>
+      <div class="card p"><h3>계약 이력</h3><div class="tl">${c.hist.map(h => `<div class="e"><div>${esc(h.what)}</div><div class="t">${h.at} · ${esc(h.by)}</div></div>`).join('')}</div></div></div>
+      <div class="card p mt12"><h3>계약 문서 <span class="mut" style="font-size:12px;font-weight:600">서명 대기 → 확인 대기 → 체결 완료 · 품의서는 GA만 보내고 공급업체가 서명</span></h3>
+      ${c.docs.length ? `<table class="tb mini"><thead><tr><th>문서 종류</th><th>제목</th><th>파일</th><th>보낸 곳 → 받는 곳</th><th>보낸 날</th><th>상태</th><th>처리</th></tr></thead><tbody>
+      ${c.docs.map(d => `<tr><td>${chip(d.kind, 'ln')}</td><td><b>${esc(d.title)}</b></td><td><a data-a="dc-dl" data-n="${esc(d.file)}">${ic('file')} ${esc(d.file)}</a></td><td>${d.from === '공급업체' ? D.me.company : d.from} → ${d.to === '공급업체' ? D.me.company : d.to}</td><td>${d.at}</td><td>${docSt(d.st)}</td><td><div class="row">${docActs(d)}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">주고받은 문서가 없습니다</div>'}</div>`
+  };
+}
+Object.assign(ACT, {
+  'ct-new': el => {
+    const pre = el.dataset.id;
+    const ok = c => ['계약 전', '거절', '취소', '해지', '만료'].includes(c.st);
+    modal({
+      title: '계약 신청', id: 'SUP-42',
+      body: `${fi('GA 회사 선택', `<select class="inp" name="co"><option value="">회사명 · 대리점 등록번호로 찾기</option>${D.cos.map(c => `<option value="${c.id}" ${pre === c.id ? 'selected' : ''} ${ok(c) ? '' : 'disabled'}>${c.name} (${c.reg}) — ${ok(c) ? '신청 가능' : c.st}</option>`).join('')}</select>`, { req: 1, hint: '진행 중인 계약 · 신청이 있는 회사는 고를 수 없어요' })}
+        <div class="grid2">${fi('계약 시작일', `<input class="inp" type="date" name="start" min="${ymd(TODAY).replace(/\./g, '-')}" value="${ymd(addD(TODAY, 1)).replace(/\./g, '-')}">`, { req: 1, hint: '오늘 이후' })}${fi('계약 종료일', `<input class="inp" type="date" name="end">`, { hint: '비우면 "정하지 않음 — 해지할 때까지"' })}</div>
+        ${fi('메모 (상대에게 보임)', `<textarea class="inp" name="memo" maxlength="500" placeholder="500자 이내"></textarea>`)}
+        <div class="note g">계약서 첨부는 신청 뒤 계약 상세의 계약 문서로 보냅니다. 계약이 맺어지면 판매 중 상품 전체를 그 회사에서 살 수 있어요.</div>`,
+      foot: `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="ct-new-ok">신청</button>`
+    });
+  },
+  'ct-new-ok': () => {
+    const o = fd(); if (!need(o, { co: 'GA 회사', start: '계약 시작일' })) return;
+    if (o.end && o.end <= o.start) { err('종료일은 시작일 이후여야 해요'); return; }
+    const c = D.cos.find(x => x.id === o.co); Object.assign(c, { st: '신청 중', dir: '보냄', start: o.start.replace(/-/g, '.'), end: o.end ? o.end.replace(/-/g, '.') : '', memo: o.memo, no: c.no || 'CT-' + (2700 + D.cos.indexOf(c)), reqAt: todayStr(), termReason: '', termDate: '' });
+    spCtHist(c, '계약 신청'); save(); closeModal(); rerender(); toast(`${c.name}에 계약을 신청했습니다 — 상대가 동의하면 성립해요`, { next: { l: '계약 상세', to: 'contract/' + c.id } });
+  },
+  'ct-agree': el => { const c = D.cos.find(x => x.id === el.dataset.id); confirmBox({ title: '계약 동의', msg: `${c.name}의 계약 신청에 동의합니다. 동의하면 바로 계약이 성립해요.`, ok: '동의', onOk: () => { c.st = '계약 중'; spCtHist(c, '계약 성립 (동의)'); D.co[c.id] = D.co[c.id] || { dbs: [], files: [], orders: [], asr: [] }; save(); rerender(); toast('계약이 성립했습니다', { next: { l: '공급 회사', to: 'companies' } }); } }); },
+  'ct-reject': el => { const c = D.cos.find(x => x.id === el.dataset.id); confirmBox({ title: '계약 거절', msg: `${c.name}의 계약 신청을 거절합니다.`, danger: true, ok: '거절', reason: { label: '거절 사유', required: false }, onOk: r => { c.st = '거절'; spCtHist(c, '계약 거절' + (r ? ' — ' + r : '')); save(); rerender(); toast('거절했습니다'); } }); },
+  'ct-cancel': el => { const c = D.cos.find(x => x.id === el.dataset.id); confirmBox({ title: '신청 취소', msg: `${c.name}에 보낸 계약 신청을 거둡니다.`, ok: '신청 취소', onOk: () => { c.st = '취소'; spCtHist(c, '신청 취소'); save(); rerender(); toast('신청을 취소했습니다'); } }); },
+  'ct-term': el => {
+    const c = D.cos.find(x => x.id === el.dataset.id);
+    modal({
+      title: '계약 해지 신청', id: 'SUP-43',
+      body: `<div class="card p mb12" style="box-shadow:none">${kv([['회사명', c.name], ['대리점 등록번호', c.reg], ['계약번호', c.no], ['상태', spCtChip(c.st)], ['계약 기간', `${c.start} ~ ${c.end || '해지할 때까지'}`]])}</div>
+        ${fi('해지 사유', sel('kind', ['', '거래 종료', '단가 · 조건 불일치', '공급 중단', '기타'].map(v => [v, v || '선택'])), { req: 1 })}
+        ${fi('해지 희망일', `<input class="inp" type="date" name="date" min="${ymd(addD(TODAY, 1)).replace(/\./g, '-')}">`, { hint: '비우면 상대가 동의하는 즉시 해지' })}
+        ${fi('상세 사유 (상대에게 보임)', `<textarea class="inp" name="detail" maxlength="500"></textarea>`)}
+        <div class="note o">상대가 동의하면 해지가 확정되고, 이 회사 Portal 진입 · 구매가 막힙니다. 데이터는 그대로 보관돼요. 거래가 남아 있어도 해지 신청은 막지 않아요.</div>`,
+      foot: `<button class="btn" data-a="m-close">취소</button><button class="btn dan f" data-a="ct-term-ok" data-id="${c.id}">해지 신청</button>`
+    });
+  },
+  'ct-term-ok': el => { const o = fd(); if (!need(o, { kind: '해지 사유' })) return; const c = D.cos.find(x => x.id === el.dataset.id); Object.assign(c, { st: '해지 신청', termReason: o.kind, termDate: o.date ? o.date.replace(/-/g, '.') : '', termBy: '보냄' }); spCtHist(c, `해지 신청 — ${o.kind}`); save(); closeModal(); rerender(); toast('해지를 신청했습니다 — 상대 동의를 기다려요'); },
+  'ct-term-cancel': el => { const c = D.cos.find(x => x.id === el.dataset.id); confirmBox({ title: '해지 철회', msg: '보낸 해지 신청을 거두고 계약을 유지합니다.', ok: '철회', onOk: () => { Object.assign(c, { st: '계약 중', termReason: '', termDate: '', termBy: '' }); spCtHist(c, '해지 철회'); save(); rerender(); toast('해지 신청을 철회했습니다'); } }); },
+  'ct-term-agree': el => { const c = D.cos.find(x => x.id === el.dataset.id); confirmBox({ title: '해지 동의', msg: '동의하면 해지가 확정됩니다.', danger: true, ok: '해지 동의', onOk: () => { c.st = '해지'; spCtHist(c, '해지 확정 (동의)'); save(); rerender(); } }); },
+  'dc-dl': el => fakeDownload(el.dataset.n, '계약 문서 (데모)'),
+  'dc-new': el => modal({
+    title: '계약 문서 보내기', id: 'SUP-41', size: 'sm',
+    body: `${fi('문서 종류', sel('kind', ['계약서', '갱신 계약서', '기타']), { req: 1, hint: '품의서는 GA만 보낼 수 있어요 · 기타는 서명 없이 공유' })}${fi('제목', inp('title', '', '예: 2027년 공급 계약서'), { req: 1 })}${fi('파일', `<div class="upl" data-a="dc-pick" id="dc-file">${ic('up')} PDF 파일 선택</div>`, { req: 1 })}`,
+    foot: `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="dc-send" data-c="${el.dataset.c}">보내기</button>`
+  }),
+  'dc-pick': el => { el.textContent = '계약서_' + todayStr().replace(/\./g, '') + '.pdf'; el.dataset.f = el.textContent; },
+  'dc-send': el => {
+    const o = fd(); if (!need(o, { title: '제목' })) return; const f = $('#dc-file').dataset.f; if (!f) { err('파일을 골라 주세요'); return; }
+    const c = D.cos.find(x => x.id === el.dataset.c); c.docs.unshift({ id: uid('d'), kind: o.kind, title: o.title, file: f, from: '공급업체', to: c.name, at: todayStr(), st: o.kind === '기타' ? '공유' : '서명 대기' });
+    spCtHist(c, `문서 보내기 — ${o.title}`); save(); closeModal(); rerender(); toast('문서를 보냈습니다');
+  },
+  'dc-act': el => {
+    const c = D.cos.find(x => x.id === el.dataset.c), d = c.docs.find(x => x.id === el.dataset.d), v = el.dataset.v;
+    if (v === 'cancel') confirmBox({ title: '보내기 취소', msg: '상대가 서명하기 전 문서를 거둡니다.', ok: '취소하기', onOk: () => { d.st = '취소'; spCtHist(c, `문서 취소 — ${d.title}`); save(); rerender(); } });
+    if (v === 'sign') confirmBox({ title: '서명본 올리기', msg: `"${d.title}"에 서명한 파일을 올립니다. GA가 확인하면 체결 완료돼요.`, ok: '서명본 올리기', body2: `<div class="upl mt12">${ic('up')} 서명본_${esc(d.file)} (데모로 자동 선택)</div>`, onOk: () => { d.st = '확인 대기'; spCtHist(c, `서명본 올림 — ${d.title}`); save(); rerender(); toast('서명본을 올렸습니다 — GA 확인 대기'); } });
+    if (v === 'reject') confirmBox({ title: '문서 반려', msg: `"${d.title}"을(를) 반려합니다. 고친 문서는 상대가 새로 보내요.`, danger: true, ok: '반려', reason: { label: '반려 사유', required: true }, onOk: r => { d.st = '반려'; spCtHist(c, `문서 반려 — ${r}`); save(); rerender(); } });
+  }
+});
+
+/* =========================================================
+   공급업체 ② 회사별 Portal (sup_co.js) — X-HOME · 07~16 · 17~20 · 22 · 23 · 24 · 25
+   ========================================================= */
+const CO = () => D.co[SES.co];
+const coName = () => (D.cos.find(c => c.id === SES.co) || {}).name || '';
+const coDb = id => CO().dbs.find(d => d.id === id);
+const coFile = id => CO().files.find(f => f.id === id);
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.round(n / 1024) + 'KB';
+const isSupplied = d => ['공급 완료', 'AS 처리', 'AS 승인'].includes(d.status);
+const nextDbNo = () => { const d = TODAY; const base = `S-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-`; const all = Object.values(D.co).flatMap(c => c.dbs); return base + String(Math.max(399, ...all.map(x => +x.no.slice(-4))) + 1).padStart(4, '0'); };
+
+/* ---------- SUP-X-HOME ---------- */
+function scHome() {
+  const c = CO(); const left = Math.max(0, Math.round((SES.coExp - Date.now()) / 60000));
+  const card = (ic1, l, v, to, sub) => `<div class="card p" style="cursor:pointer" data-a="go" data-to="${to}"><div class="row sb2"><span class="row">${ic(ic1)} <b>${l}</b></span>${ic('chev')}</div><div style="font-size:26px;font-weight:800;margin-top:8px">${v}</div><div class="mut" style="font-size:12px">${sub}</div></div>`;
+  return {
+    t: `${esc(coName())} 공급 Portal`, s: `${esc(D.me.name)}님, 이 회사에 공급하는 DB · 주문 · AS를 처리합니다.`,
+    b: `<div class="note o mb12">${ic('clock')} 이 회사 접속은 <b>${left}분 뒤</b> 끝납니다 (90분 · 연장 없음). 끝나면 통합 Portal 공급 회사에서 다시 들어오세요. 다른 회사로 바꾸는 기능은 없어요.</div>
+    <div class="grid3">${card('db', 'DB 관리', num(c.dbs.filter(d => d.status !== '삭제').length), 'c-db', `공급 전 ${c.dbs.filter(d => ['등록', '공급 가능'].includes(d.status)).length}건`)}
+      ${card('mic', '녹취 · 증빙', num(c.files.length), 'c-files', `미연결 ${c.files.filter(f => f.st === '미연결').length}건`)}
+      ${card('cart', '구매 요청', c.orders.filter(o => o.status === '신청').length, 'c-orders', `입금 대기 ${c.orders.filter(o => o.status === '입금 대기').length}건`)}
+      ${card('truck', '공급 관리', num(c.orders.filter(o => o.status === '결제 완료').reduce((a, o) => a + o.led.confirmed - o.led.firstDone + o.led.asConfirmed - o.led.asDone, 0)), 'c-supply', '남은 공급 수량')}
+      ${card('shield', 'AS 심사', c.asr.filter(a => a.status === '심사 대기').length, 'c-as', '심사 대기')}</div>`
+  };
+}
+
+/* ---------- SUP-07 DB 목록 ---------- */
+function scDb() {
+  const c = CO();
+  const evOf = d => { const fs = d.ev.map(coFile).filter(Boolean); return fs.length ? btn(`증빙자료 ${fs.length}건 ${ic('chev')}`, 'ev-list', `data-id="${d.id}"`, 'xs out') : chip('미등록', 'o'); };
+  return {
+    t: 'DB 목록', s: '등록한 DB를 공급 단계 · 상품별로 조회하고, 단건 · Excel로 바로 등록합니다.',
+    a: btn('선택 삭제', 'db-seldel', '', 'dan') + btn(`${ic('plus')} 단건 등록`, 'db-new', '', 'pri') + btn(`${ic('up')} Excel 등록`, 'db-excel'),
+    b: LIST('c-db', {
+      rows: c.dbs, sel: true, selOk: r => ['등록', '공급 가능'].includes(r.status),
+      cards: [{ k: 'all', l: '전체', fn: r => r.status !== '삭제' }, { k: 'pre', l: '공급 전', fn: r => ['등록', '공급 가능'].includes(r.status) }, { k: 'done', l: '공급 완료', fn: r => r.status === '공급 완료' }, { k: 'as', l: 'AS', fn: r => ['AS 승인', 'AS 처리'].includes(r.status) }, { k: 'del', l: '삭제', fn: r => r.status === '삭제' }],
+      filters: [{ k: 'prod', l: '상품', opts: D.products.filter(p => p.status !== '준비중').map(p => [p.code, p.name]) }, { k: 'dup', l: '중복 검증', opts: ['정상', '중복 의심'] },
+      { k: 'evk', l: '증빙자료', opts: ['녹취', '이미지', '미등록'], fn: (r, v) => v === '미등록' ? !r.ev.length : r.ev.some(id => (coFile(id) || {}).kind === v) }],
+      date: { f: 'regAt', def: '7d' }, search: { ph: '고객명 · 연락처 · DB번호', keys: ['name', 'phone', 'no'] }, defSort: { k: 'regAt', d: -1 },
+      bulk: () => btn('선택 삭제', 'db-seldel', '', 'xs dan'),
+      click: r => `data-a="go" data-to="c-db-detail/${r.id}"`,
+      cols: [
+        { k: 'no', l: 'DB번호', r: r => `<span class="mut">${r.no}</span>` }, { k: 'regAt', l: '등록일시' }, { k: 'prod', l: '상품', r: r => esc(spProd(r.prod).name.replace(/ DB$/, '')) },
+        { k: 'region', l: '지역' }, { k: 'name', l: '고객명', r: r => esc(maskName(r.name)) }, { k: 'phone', l: '연락처', r: r => maskPhone(r.phone) },
+        { k: 'dup', l: '중복 검증', r: r => chip(r.dup, r.dup === '정상' ? 'g' : 'r') }, { k: 'status', l: '상태', r: r => spDbChip(r.status) },
+        { k: 'ev', l: '증빙자료', sort: false, r: evOf }
+      ]
+    })
+  };
+}
+Object.assign(ACT, {
+  'db-seldel': () => {
+    const s = UI.ls['c-db']; if (!s || !s.sel.length) { err('지울 DB를 먼저 체크해 주세요 (공급 전 DB만 체크돼요)'); return; }
+    confirmBox({ title: '선택 삭제', danger: true, ok: '삭제', msg: `체크한 공급 전 DB ${s.sel.length}건을 삭제합니다.\n"삭제" 탭에 이력으로 남아요.`, onOk: () => { s.sel.forEach(id => { const d = coDb(id); d.status = '삭제'; d.hist.unshift({ at: nowStr(), what: '삭제', by: D.me.name }); }); const n = s.sel.length; s.sel = []; s.card = 'del'; save(); rerender(); toast(`${n}건을 삭제했습니다`); } });
+  },
+  'db-new': () => {
+    const prods = D.products.filter(p => p.status !== '준비중');
+    modal({
+      title: 'DB 단건 등록', id: 'SUP-08', size: 'lg', v: { prod: prods[0].code, files: [] },
+      render: m => {
+        const p = spProd(m.v.prod); const regs = spRegionsOf(p);
+        return `<div class="grid2">${fi('상품', `<select class="inp" name="prod" data-ch="dn-prod">${D.products.filter(x => x.status !== '준비중').map(x => `<option value="${x.code}" ${x.code === m.v.prod ? 'selected' : ''}>${x.name} (${x.status})</option>`).join('')}</select>`, { req: 1, hint: p.status !== '판매중' ? '<span class="red">판매 중지 상품 — 경고 후 등록돼요</span>' : '' })}
+          ${fi('지역', `<select class="inp" name="region"><option value="">선택</option>${SIDO.map(s => `<option ${regs.includes(s) ? '' : 'style="color:#aaa"'}>${s}${regs.includes(s) ? '' : ''}</option>`).join('')}</select>`, { req: 1, hint: `포함 지역: ${regs.join(', ')}` })}
+          ${fi('고객명', inp('name'), { req: 1 })}${fi('연락처', inp('phone', '', '010-0000-0000'), { req: 1 })}
+          ${fi('생년월일', inp('birth', '', 'YYYY.MM.DD'))}${fi('성별', `<div style="padding-top:8px">${rdo('gender', '남', '남')}${rdo('gender', '여', '여')}</div>`)}
+          ${fi('주소', inp('addr'), { full: 1 })}${fi('이메일', inp('email'))}${fi('방문일정', `<input class="inp" type="datetime-local" name="visit">`, { hint: '설계사 배정 때 일정 충돌 확인에 써요' })}
+          ${fi('내용', inp('memo', '', '상담 내용'))}${fi('기타 항목', inp('etc'))}${fi('보험료', inp('premium', '', '자유 입력'))}</div>
+          <div class="fsec"><h4>녹취 · 증빙 첨부 <span class="mut" style="font-size:12px;font-weight:500">단건 등록에서만 함께 등록 · 듣기 · 보기는 등록 뒤 상세에서</span></h4>
+          <div class="upl" data-a="dn-file">${ic('up')} 녹취 · 이미지 파일 선택 (mp3 · m4a · wav · jpg · png)</div>
+          ${m.v.files.map((f, i) => `<div class="row mt8">${chip(f.kind, f.kind === '녹취' ? 't' : 'b')} ${esc(f.name)} <span class="mut">${kb(f.size)}</span><a data-a="dn-rm" data-i="${i}" style="margin-left:auto" class="red">빼기</a></div>`).join('')}</div>`;
+      },
+      foot: `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="dn-save">등록</button>`
+    });
+  },
+  'dn-prod': el => { const m = topModal(); m.v.prod = el.value; m.v.keep = fd(); mRefresh(); Object.entries(m.v.keep).forEach(([k, v]) => { const i = $(`.md [name="${k}"]`); if (i && k !== 'prod' && i.type !== 'radio') i.value = v; }); },
+  'dn-file': () => { const m = topModal(); const img = m.v.files.length % 2 === 1; m.v.files.push({ kind: img ? '이미지' : '녹취', name: `통화녹음_${m.v.files.length + 1}.${img ? 'jpg' : 'm4a'}`, size: 1024 * (img ? 820 : 3400) }); const keep = fd(); mRefresh(); Object.entries(keep).forEach(([k, v]) => { const i = $(`.md [name="${k}"]`); if (i && i.type !== 'radio') i.value = v; }); },
+  'dn-rm': el => { const m = topModal(); m.v.files.splice(+el.dataset.i, 1); const keep = fd(); mRefresh(); Object.entries(keep).forEach(([k, v]) => { const i = $(`.md [name="${k}"]`); if (i && i.type !== 'radio') i.value = v; }); },
+  'dn-save': () => {
+    const m = topModal(), o = fd(); if (!need(o, { prod: '상품', region: '지역', name: '고객명', phone: '연락처' })) return;
+    const ph = o.phone.replace(/\D/g, ''); if (!/^01\d{8,9}$/.test(ph)) { err('연락처를 확인해 주세요'); return; }
+    const p = spProd(o.prod); const outR = !spRegionsOf(p).includes(o.region);
+    const doIt = () => {
+      const no = nextDbNo(); const dup = CO().dbs.some(d => d.phone === ph && d.status !== '삭제') ? '중복 의심' : '정상';
+      const d = { id: no, no, regAt: nowStr(), prod: o.prod, region: o.region, name: o.name, phone: ph, birth: o.birth, gender: o.gender, addr: o.addr, email: o.email, visit: o.visit ? o.visit.replace('T', ' ').replace(/-/g, '.') : '', memo: o.memo, etc: o.etc, premium: o.premium, status: dup === '정상' ? '공급 가능' : '등록', dup, method: '단건', supplyTo: '', supplyAt: '', ev: [], hist: [{ at: nowStr(), what: '등록 (단건)', by: D.me.name }] };
+      m.v.files.forEach(f => { const id = 'F' + uid(''); CO().files.unshift({ id, kind: f.kind, name: `${o.name}${ph.slice(-4)}_${f.name}`, size: f.size, at: nowStr(), db: no, st: '연결됨', after: false, dur: f.kind === '녹취' ? 95 : 0 }); d.ev.push(id); });
+      CO().dbs.unshift(d); save(); closeModal(true); UI.ls['c-db'] && (UI.ls['c-db'].card = 'all'); rerender();
+      toast(`${no} 등록 — 중복 검증: ${dup}${m.v.files.length ? ` · 증빙 ${m.v.files.length}건 연결` : ''}`, { next: { l: 'DB 상세', to: 'c-db-detail/' + no } });
+    };
+    const warn = [p.status !== '판매중' && '판매 중지 상품입니다.', outR && '판매 지역 밖 지역입니다.'].filter(Boolean);
+    if (warn.length) confirmBox({ title: '확인', msg: warn.join('\n') + '\n그래도 등록할까요?', ok: '등록', onOk: doIt }); else doIt();
+  },
+  /* SUP-09 Excel 4단계 */
+  'db-excel': () => modal({
+    title: 'DB Excel 일괄 등록', id: 'SUP-09', size: 'lg', v: { step: 1 },
+    render: m => {
+      const st = m.v.step; const steps = ['양식 다운로드', '파일 올리기', '미리보기', '등록 완료'];
+      let h = `<div class="steps">${steps.map((s, i) => `<div class="s ${i + 1 === st ? 'on' : i + 1 < st ? 'dn' : ''}">${i + 1} ${s}</div>`).join('')}</div>`;
+      if (st === 1) h += `<div class="card p" style="box-shadow:none"><b>고정 양식 하나</b>로 여러 상품을 한 파일에 올릴 수 있어요.<ul class="tx2" style="line-height:1.9;margin:8px 0 0;padding-left:18px"><li>필수 4열: 상품코드 · 지역 · 고객명 · 연락처</li><li>선택: 생년월일 · 성별 · 주소 · 이메일 · 방문일정 · 상담내용 · 기타 · 보험료 · AS 불가</li><li>안내 시트에 열 설명 · 이 업체 상품코드 표 · 표준 지역 표가 들어 있어요</li><li>xlsx만 · 최대 3,000행 · 5MB (숨긴 행도 읽음)</li></ul>
+        <button class="btn out mt12" data-a="xl-tpl">${ic('down')} 양식 다운로드</button></div>`;
+      if (st === 2) h += `<div class="upl" data-a="xl-pick" style="padding:40px">${ic('up')}<div class="mt8"><b>${m.v.file || 'xlsx 파일을 끌어다 놓거나 눌러서 고르세요'}</b></div><div class="mut mt8" style="font-size:12px">서버는 파일을 저장하지 않고 읽기만 해요</div></div>`;
+      if (st === 3) {
+        const rows = m.v.rows;
+        h += `<div class="row mb12">${chip('정상 ' + rows.filter(r => !r.err).length, 'g')} ${chip('오류 ' + rows.filter(r => r.err).length, 'r')} ${chip('중복 의심 ' + rows.filter(r => r.dup).length, 'o')}<a data-a="xl-errdl" style="margin-left:auto">${ic('down')} 오류 행 다운로드</a></div>
+        <div class="tbl-wrap" style="max-height:320px"><table class="tb mini"><thead><tr><th>행</th><th>상품코드</th><th>지역</th><th>고객명</th><th>연락처</th><th>결과</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td>${r.row}</td><td>${r.prod}</td><td>${r.region}</td><td>${esc(r.name)}</td><td>${maskPhone(r.phone)}</td><td>${r.err ? `<span class="red">${r.err}</span>` : r.dup ? chip('중복 의심', 'o') : chip('정상', 'g')}</td></tr>`).join('')}</tbody></table></div>
+        <div class="note g mt12">오류 행은 빼고 정상 · 중복 의심 행만 등록합니다.</div>`;
+      }
+      if (st === 4) h += `<div class="empty" style="color:var(--tx)">${ic('check')}<div style="font-size:18px;font-weight:800;margin-top:8px">${m.v.done}건 등록했습니다</div><div class="mut mt8">녹취 · 증빙은 녹취 · 증빙 목록에서 올리면 파일명으로 자동 연결돼요.</div></div>`;
+      return h;
+    },
+    foot: m => m.v.step === 1 ? `<button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="xl-step" data-v="2">다음</button>`
+      : m.v.step === 2 ? `<button class="btn" data-a="xl-step" data-v="1">이전</button><button class="btn pri" data-a="xl-step" data-v="3">미리보기</button>`
+        : m.v.step === 3 ? `<button class="btn" data-a="xl-step" data-v="2">다시 올리기</button><button class="btn pri" data-a="xl-reg">${m.v.rows.filter(r => !r.err).length}건 등록</button>`
+          : `<button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="xl-done">DB 목록 보기</button>`
+  }),
+  'xl-tpl': () => fakeDownload('DB_일괄등록_양식.csv', '상품코드,지역,고객명,연락처,생년월일,성별,주소,이메일,방문일정,상담내용,기타,보험료,AS 불가\nP-1001,서울,홍길동,01012341234,1985.03.02,남,,,,,,,\n'),
+  'xl-pick': () => { topModal().v.file = 'DB_일괄등록_' + todayStr().replace(/\./g, '') + '.xlsx (12행)'; mRefresh(); },
+  'xl-step': el => {
+    const m = topModal(); const to = +el.dataset.v;
+    if (to === 3) {
+      if (!m.v.file) { err('파일을 먼저 골라 주세요'); return; }
+      const r = RNG(Date.now() % 1000); const prods = D.products.filter(p => p.status !== '준비중');
+      m.v.rows = Array.from({ length: 12 }, (_, i) => { const p = r.pick(prods); const row = { row: i + 2, prod: p.code, region: r.pick(spRegionsOf(p)), name: fakeName(r), phone: fakePhone(r) }; if (i === 4) { row.phone = '0101234'; row.err = '연락처 형식 오류'; } if (i === 9) { row.prod = 'P-9999'; row.err = '없는 상품코드'; } if (i === 7) row.dup = true; return row; });
+    }
+    m.v.step = to; mRefresh();
+  },
+  'xl-errdl': () => fakeDownload('오류행.csv', '행,오류\n6,연락처 형식 오류\n11,없는 상품코드\n'),
+  'xl-reg': () => {
+    const m = topModal(); let n = 0;
+    m.v.rows.filter(r => !r.err).forEach(r => { const no = nextDbNo(); CO().dbs.unshift({ id: no, no, regAt: nowStr(), prod: r.prod, region: r.region, name: r.name, phone: r.phone, birth: '', gender: '', addr: '', email: '', visit: '', memo: '', etc: '', premium: '', status: r.dup ? '등록' : '공급 가능', dup: r.dup ? '중복 의심' : '정상', method: 'Excel', supplyTo: '', supplyAt: '', ev: [], hist: [{ at: nowStr(), what: '등록 (Excel)', by: D.me.name }] }); n++; });
+    m.v.done = n; m.v.step = 4; save(); mRefresh();
+  },
+  'xl-done': () => { closeModal(); if (UI.ls['c-db']) UI.ls['c-db'].card = 'all'; go('c-db'); },
+  /* SUP-12 증빙자료 팝업 · SUP-13 이미지 보기 */
+  'ev-list': el => {
+    const d = coDb(el.dataset.id); const fs = d.ev.map(coFile).filter(Boolean);
+    modal({
+      title: `증빙자료 — ${d.no}`, id: 'SUP-12', size: 'lg',
+      body: `<div class="mb12 tx2">${esc(maskName(d.name))} · ${maskPhone(d.phone)} · ${esc(spProd(d.prod).name)}</div>
+        <table class="tb mini"><thead><tr><th>종류</th><th>파일명</th><th>크기</th><th>업로드</th><th>비고</th><th></th></tr></thead><tbody>
+        ${fs.map(f => `<tr><td>${chip(f.kind, f.kind === '녹취' ? 't' : 'b')}</td><td>${esc(f.name)}</td><td>${kb(f.size)}</td><td class="mut">${f.at}</td><td>${f.after ? chip('공급 후 추가', 'o') : ''}</td>
+          <td class="r">${f.kind === '녹취' ? btn(`${ic('play')} 듣기`, 'ev-play', `data-id="${f.id}"`, 'xs') : btn(`${ic('img')} 보기`, 'ev-img', `data-id="${f.id}"`, 'xs')} ${btn(ic('down'), 'ev-dl', `data-id="${f.id}"`, 'xs')}</td></tr>`).join('')}</tbody></table><div id="ev-player"></div>`,
+      foot: `<button class="btn" data-a="m-close">닫기</button>`
+    });
+  },
+  'ev-play': el => { const f = coFile(el.dataset.id); const box = $('#ev-player') || $('.md:last-child .mb'); evPlayer(f, box); },
+  'ev-dl': el => { const f = coFile(el.dataset.id); fakeDownload(f.name, '증빙 파일 (데모)'); },
+  'ev-img': el => {
+    const f = coFile(el.dataset.id);
+    modal({
+      title: esc(f.name), id: 'SUP-13', size: 'xl', v: { z: 100, rot: 0 },
+      render: m => `<div class="row mb12"><button class="btn sm" data-a="iv-z" data-v="-25">−</button><b style="width:50px;text-align:center">${m.v.z}%</b><button class="btn sm" data-a="iv-z" data-v="25">+</button><button class="btn sm" data-a="iv-rot">회전</button><button class="btn sm" data-a="iv-z" data-v="0">원본 크기</button>
+        <span class="mut" style="margin-left:auto;font-size:12px">${kb(f.size)} · ${f.at} · 연결 DB ${f.db || '—'}</span></div>
+        <div style="height:440px;overflow:auto;background:#F2F4F6;border-radius:10px;display:grid;place-items:center" ondblclick="ACT['iv-z']({dataset:{v:'fit'}})">
+        <div class="img-ph" style="width:${3.6 * m.v.z}px;height:${2.4 * m.v.z}px;transform:rotate(${m.v.rot}deg);transition:.15s;font-size:${Math.max(11, m.v.z / 7)}px">${ic('img')} 증빙 이미지 (데모)<br>${esc(f.name)}</div></div>`,
+      foot: `<button class="btn" data-a="ev-dl" data-id="${f.id}">${ic('down')} 다운로드</button><button class="btn pri" data-a="m-close">닫기</button>`
+    });
+  },
+  'iv-z': el => { const m = topModal(); const v = el.dataset.v; m.v.z = v === '0' ? 100 : v === 'fit' ? (m.v.z === 100 ? 60 : 100) : Math.min(400, Math.max(25, m.v.z + (+v))); mRefresh(); },
+  'iv-rot': () => { const m = topModal(); m.v.rot = (m.v.rot + 90) % 360; mRefresh(); }
+});
+/* 데모 녹취 재생기 (진행 막대만 움직임) */
+let _play = null;
+function evPlayer(f, box) {
+  clearInterval(_play); if (!box) return;
+  box.innerHTML = `<div class="aud mt12"><button class="btn sm pri" id="ap-btn" data-a="ap-toggle">${ic('pause')}</button><b style="font-size:12.5px">${esc(f.name)}</b><div class="bar"><i id="ap-bar"></i></div><span id="ap-t" class="mut" style="font-size:12px">0:00 / ${Math.floor(f.dur / 60)}:${pad(f.dur % 60)}</span></div>`;
+  let t = 0, on = true; ACT['ap-toggle'] = () => { on = !on; $('#ap-btn').innerHTML = ic(on ? 'pause' : 'play'); };
+  _play = setInterval(() => { if (!$('#ap-bar')) { clearInterval(_play); return; } if (!on) return; t = Math.min(f.dur, t + 5); $('#ap-bar').style.width = (t / f.dur * 100) + '%'; $('#ap-t').textContent = `${Math.floor(t / 60)}:${pad(t % 60)} / ${Math.floor(f.dur / 60)}:${pad(f.dur % 60)}`; if (t >= f.dur) clearInterval(_play); }, 250);
+}
+
+/* ---------- SUP-10 DB 상세 · SUP-11 수정 요청 ---------- */
+function scDbDetail(id) {
+  const d = coDb(id); if (!d) return { t: '없는 DB', b: '<div class="empty">DB를 찾을 수 없습니다</div>' };
+  const pre = ['등록', '공급 가능'].includes(d.status); const sup = isSupplied(d);
+  const key = 'db-' + d.id; const fs = d.ev.map(coFile).filter(Boolean);
+  const fields = [
+    { k: 'prod', l: '상품', v: d.prod, type: 'select', opts: D.products.filter(p => p.status !== '준비중').map(p => [p.code, p.name]), show: v => esc(spProd(v).name), req: 1, edit: pre },
+    { k: 'region', l: '지역', v: d.region, type: 'select', opts: SIDO, req: 1 }, { k: 'name', l: '고객명', v: d.name, req: 1 }, { k: 'phone', l: '연락처', v: d.phone, req: 1, show: fmtPhone },
+    { k: 'birth', l: '생년월일', v: d.birth }, { k: 'gender', l: '성별', v: d.gender, type: 'select', opts: ['', '남', '여'] }, { k: 'addr', l: '주소', v: d.addr }, { k: 'email', l: '이메일', v: d.email },
+    { k: 'visit', l: '방문일정', v: d.visit, ph: 'YYYY.MM.DD HH:mm' }, { k: 'memo', l: '내용', v: d.memo }, { k: 'etc', l: '기타', v: d.etc }, { k: 'premium', l: '보험료', v: d.premium }
+  ];
+  return {
+    menu: 'c-db', crumb: [coName() + ' 공급 Portal', 'DB 관리', 'DB 상세'],
+    t: `DB 상세 — ${d.no}`, s: pre ? '공급 전 DB는 바로 고칠 수 있어요. 고치면 형식 · 중복 검증을 다시 합니다.' : sup ? '공급 완료된 DB는 [수정 요청]으로 고칩니다 — 원본에 바로 반영되고 받은 쪽에 "확인 대기"로 알려요.' : '삭제된 DB입니다.',
+    a: btn(`${ic('back')} DB 목록`, 'go', 'data-to="c-db"') + (pre ? btn('삭제', 'dd-del', `data-id="${d.id}"`, 'dan') : '') + (sup ? btn(`${ic('edit')} 수정 요청`, 'dd-req', `data-id="${d.id}"`, 'pri') : ''),
+    b: `<div class="card p mb12"><div class="row w" style="gap:26px">${[['DB번호', `<b>${d.no}</b>`], ['상태', spDbChip(d.status)], ['상품', esc(spProd(d.prod).name)], ['지역', d.region], ['등록일시', d.regAt], ['등록 방식', d.method], ['중복 검증', chip(d.dup, d.dup === '정상' ? 'g' : 'r')], ['공급처', d.supplyTo ? `${esc(d.supplyTo)} · ${d.supplyAt}` : '—']].map(([k, v]) => `<div><div class="mut" style="font-size:11.5px">${k}</div><div>${v}</div></div>`).join('')}</div></div>
+    <div class="split w"><div>${INFO(key, {
+      title: '고객 · 공급 정보', fields, canEdit: pre,
+      validate: o => /^01\d{8,9}$/.test(o.phone.replace(/\D/g, '')) ? '' : '연락처 형식을 확인해 주세요',
+      onSave: (o, ch) => { o.phone = o.phone.replace(/\D/g, ''); Object.assign(d, o); d.dup = CO().dbs.some(x => x !== d && x.phone === d.phone && x.status !== '삭제') ? '중복 의심' : '정상'; d.status = d.dup === '정상' ? '공급 가능' : '등록'; d.hist.unshift({ at: nowStr(), what: '수정: ' + ch.join(', '), by: D.me.name }); }
+    })}
+    ${sup ? `<div class="note g mt12">공급 완료 DB는 상품을 바꿀 수 없어요. 고객 정보 · 지역 · 방문일정 · 기타는 [수정 요청]으로 고칩니다.</div>` : ''}</div>
+    <div><div class="card p"><h3>녹취 · 증빙 <span class="r">${btn(`${ic('up')} 추가`, 'dd-addev', `data-id="${d.id}"`, 'sm')}</span></h3>
+      ${fs.length ? fs.map(f => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line2)">${chip(f.kind, f.kind === '녹취' ? 't' : 'b')}<span style="flex:1;font-size:12.5px">${esc(f.name)}${f.after ? ' ' + chip('공급 후 추가', 'o') : ''}</span>${f.kind === '녹취' ? btn(ic('play'), 'dd-play', `data-id="${f.id}"`, 'xs') : btn(ic('img'), 'ev-img', `data-id="${f.id}"`, 'xs')}${btn(ic('down'), 'ev-dl', `data-id="${f.id}"`, 'xs')}</div>`).join('') : '<div class="mut">등록된 증빙이 없습니다</div>'}<div id="dd-player"></div></div>
+      <div class="card p mt12"><h3>변경 이력</h3><div class="tl">${d.hist.map(h => `<div class="e"><div>${esc(h.what)}</div><div class="t">${h.at} · ${esc(h.by)}</div></div>`).join('')}</div></div></div></div>`
+  };
+}
+Object.assign(ACT, {
+  'dd-play': el => evPlayer(coFile(el.dataset.id), $('#dd-player')),
+  'dd-del': el => { const d = coDb(el.dataset.id); confirmBox({ title: 'DB 삭제', danger: true, ok: '삭제', msg: `${d.no}을(를) 삭제합니다. "삭제" 탭에 이력으로 남아요.`, onOk: () => { d.status = '삭제'; d.hist.unshift({ at: nowStr(), what: '삭제', by: D.me.name }); save(); toast('삭제했습니다', { next: { l: 'DB 목록', to: 'c-db' } }); rerender(); } }); },
+  'dd-addev': el => { const d = coDb(el.dataset.id); const id = 'F' + uid(''); CO().files.unshift({ id, kind: '녹취', name: `${d.name}${d.phone.slice(-4)}_추가.m4a`, size: 2400 * 1024, at: nowStr(), db: d.id, st: '연결됨', after: isSupplied(d), dur: 120 }); d.ev.push(id); d.hist.unshift({ at: nowStr(), what: '증빙 추가' + (isSupplied(d) ? ' (공급 후 추가)' : ''), by: D.me.name }); save(); rerender(); toast('증빙을 추가했습니다' + (isSupplied(d) ? ' — "공급 후 추가"로 표시돼요' : '')); },
+  'dd-req': el => {
+    const d = coDb(el.dataset.id); const items = [['name', '고객명'], ['phone', '연락처'], ['birth', '생년월일'], ['gender', '성별'], ['addr', '주소'], ['email', '이메일'], ['memo', '내용'], ['premium', '보험료'], ['region', '지역'], ['visit', '방문일정'], ['etc', '기타']];
+    modal({
+      title: 'DB 수정 요청', id: 'SUP-11', size: 'lg', v: { rows: [{ k: 'phone', nv: '' }] },
+      render: m => `<table class="tb mini"><thead><tr><th>수정 항목</th><th>현재 값</th><th>바꿀 값</th><th></th></tr></thead><tbody>
+        ${m.v.rows.map((r, i) => `<tr><td><select class="inp sm" data-ch="rq-k" data-i="${i}">${items.map(([k, l]) => `<option value="${k}" ${r.k === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td><td class="tx2">${esc(r.k === 'phone' ? fmtPhone(d[r.k]) : d[r.k] || '—')}</td>
+        <td>${r.k === 'region' ? `<select class="inp sm" id="rq-v${i}" data-ch="rq-v" data-i="${i}"><option value="">선택</option>${SIDO.map(s => `<option ${r.nv === s ? 'selected' : ''}>${s}</option>`).join('')}</select>` : `<input class="inp sm" id="rq-v${i}" data-in="rq-v" data-i="${i}" value="${esc(r.nv)}">`}</td><td>${m.v.rows.length > 1 ? `<a class="red" data-a="rq-rm" data-i="${i}">빼기</a>` : ''}</td></tr>`).join('')}</tbody></table>
+        <a data-a="rq-add" class="mt8" style="display:inline-block">${ic('plus')} 항목 추가</a>
+        <div class="grid2 mt12">${fi('사유', `<select class="inp" name="reason"><option value="">선택</option><option>입력 오류</option><option>고객 요청</option><option>기타</option></select>`, { req: 1 })}${fi('받는 쪽에 전할 내용', inp('msg', '', '선택'))}</div>
+        <div class="note g">[수정 요청]을 누르면 원본에 바로 반영되고, 받은 쪽(담당 설계사 — 없으면 관리 조직 관리자)에게 "확인 대기"로 알립니다.</div>`,
+      foot: `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="rq-ok" data-id="${d.id}">수정 요청</button>`
+    });
+  },
+  'rq-k': el => { topModal().v.rows[+el.dataset.i].k = el.value; mRefresh(); },
+  'rq-v': el => { topModal().v.rows[+el.dataset.i].nv = el.value; },
+  'rq-add': () => { topModal().v.rows.push({ k: 'addr', nv: '' }); mRefresh(); },
+  'rq-rm': el => { topModal().v.rows.splice(+el.dataset.i, 1); mRefresh(); },
+  'rq-ok': el => {
+    const m = topModal(), o = fd(), d = coDb(el.dataset.id); const rows = m.v.rows.filter(r => r.nv);
+    if (!rows.length) { err('바꿀 값을 하나 이상 입력해 주세요'); return; } if (!need(o, { reason: '사유' })) return;
+    rows.forEach(r => { d.hist.unshift({ at: nowStr(), what: `수정 요청: ${r.k} ${d[r.k] || '—'} → ${r.nv} (${o.reason})`, by: D.me.name }); d[r.k] = r.k === 'phone' ? r.nv.replace(/\D/g, '') : r.nv; });
+    save(); closeModal(); rerender(); toast(`수정 요청을 보냈습니다 — ${esc(d.supplyTo)}에 "확인 대기"로 표시돼요`);
+  }
+});
+
+/* ---------- SUP-14 녹취 · 증빙 목록 · SUP-15 등록 · SUP-16 DB 연결 ---------- */
+function scFiles() {
+  const c = CO();
+  return {
+    t: '녹취 · 증빙', s: '파일명을 "고객명연락처뒤4자리"로 올리면 DB에 자동 연결됩니다. 맞는 DB가 없으면 미연결로 남아요.',
+    a: btn('삭제', 'fl-del', '', 'dan') + btn(`${ic('up')} 녹취 · 증빙 등록`, 'fl-new', '', 'pri'),
+    b: LIST('c-files', {
+      rows: c.files.filter(f => f.st !== '삭제'), sel: true, selOk: r => !r.db || !isSupplied(coDb(r.db) || {}),
+      cards: [{ k: 'all', l: '전체' }, { k: 'on', l: '연결됨', fn: r => r.st === '연결됨' }, { k: 'off', l: '미연결', fn: r => r.st === '미연결' }],
+      filters: [{ k: 'kind', l: '파일 종류', opts: ['녹취', '이미지'] }], date: { f: 'at', def: '7d' },
+      search: { ph: '파일명 · 고객명 · DB번호', keys: ['name', 'db', r => (coDb(r.db) || {}).name || ''] }, defSort: { k: 'at', d: -1 },
+      cols: [
+        { k: 'kind', l: '종류', r: r => chip(r.kind, r.kind === '녹취' ? 't' : 'b') }, { k: 'name', l: '파일명', r: r => esc(r.name) },
+        { k: 'cust', l: '고객명', sort: false, r: r => { const m = r.name.match(/^([가-힣]{2,4})(\d{4})/); return m ? esc(maskName(m[1])) : '<span class="mut">—</span>'; } },
+        { k: 'p4', l: '연락처 뒤 4자리', sort: false, r: r => { const m = r.name.match(/^[가-힣]{2,4}(\d{4})/); return m ? m[1] : '<span class="mut">—</span>'; } },
+        { k: 'db', l: '연결 DB', r: r => r.db ? `<a data-a="go" data-to="c-db-detail/${r.db}">${r.db}</a>` : '<span class="mut">—</span>' }, { k: 'size', l: '크기', al: 'r', r: r => kb(r.size) },
+        { k: 'at', l: '업로드 일시', r: r => `<span class="mut">${r.at}</span>` }, { k: 'st', l: '상태', r: r => chip(r.st, r.st === '연결됨' ? 'g' : 'o') + (r.after ? ' ' + chip('공급 후 추가', 'o') : '') },
+        { k: 'a', l: '', sort: false, r: r => `<div class="row">${r.kind === '녹취' ? btn(ic('play'), 'fl-play', `data-id="${r.id}"`, 'xs') : btn(ic('img'), 'ev-img', `data-id="${r.id}"`, 'xs')}${r.st === '미연결' ? btn('DB 연결', 'fl-link', `data-id="${r.id}"`, 'xs out') : ''}</div>` }
+      ]
+    }) + '<div id="fl-player"></div>'
+  };
+}
+Object.assign(ACT, {
+  'fl-play': el => evPlayer(coFile(el.dataset.id), $('#fl-player')),
+  'fl-del': () => { const s = UI.ls['c-files']; if (!s || !s.sel.length) { err('지울 파일을 체크해 주세요 (공급 완료 DB에 연결된 증빙은 지울 수 없어요)'); return; } confirmBox({ title: '증빙 삭제', danger: true, ok: '삭제', msg: `${s.sel.length}개 파일을 삭제합니다. 이력은 남아요.`, onOk: () => { s.sel.forEach(id => { const f = coFile(id); f.st = '삭제'; if (f.db) { const d = coDb(f.db); d.ev = d.ev.filter(x => x !== id); } }); s.sel = []; save(); rerender(); toast('삭제했습니다'); } }); },
+  'fl-new': () => modal({
+    title: '녹취 · 증빙 등록', id: 'SUP-15', size: 'lg', v: { files: [] },
+    render: m => `<div class="upl" data-a="fu-pick">${ic('up')} 파일 여러 개 선택 · 끌어다 놓기<div class="mut mt8" style="font-size:12px">mp3 · m4a · wav · jpg · jpeg · png · 한 번에 20개 · 파일당 20MB · 합계 100MB</div></div>
+      <div class="note g mt12">연결 규칙: 파일명 = <b>고객명 + 연락처 뒤 4자리</b> (구분자 없음, 예: 홍길동1212.m4a). 같은 DB가 1건이면 자동 연결, 0건 · 2건 이상이면 미연결.</div>
+      ${m.v.files.length ? `<table class="tb mini mt12"><thead><tr><th>파일명</th><th>크기</th>${m.v.result ? '<th>결과</th>' : '<th></th>'}</tr></thead><tbody>${m.v.files.map((f, i) => `<tr><td>${esc(f.name)}</td><td>${kb(f.size)}</td><td>${m.v.result ? (f.res.startsWith('연결') ? chip(f.res, 'g') : chip(f.res, 'o')) : `<a class="red" data-a="fu-rm" data-i="${i}">빼기</a>`}</td></tr>`).join('')}</tbody></table>` : ''}`,
+    foot: m => m.v.result ? `<button class="btn pri" data-a="fu-close">확인</button>` : `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="fu-ok">등록</button>`
+  }),
+  'fu-pick': () => {
+    const m = topModal(); const c = CO(); const live = c.dbs.filter(d => d.status !== '삭제');
+    const pick = live[Math.floor(Math.random() * live.length)];
+    m.v.files.push({ name: `${pick.name}${pick.phone.slice(-4)}.m4a`, size: 3100 * 1024 }, { name: `상담캡처_${m.v.files.length + 1}.png`, size: 640 * 1024 }); mRefresh();
+  },
+  'fu-rm': el => { topModal().v.files.splice(+el.dataset.i, 1); mRefresh(); },
+  'fu-ok': () => {
+    const m = topModal(); if (!m.v.files.length) { err('파일을 골라 주세요'); return; }
+    m.v.files.forEach(f => {
+      const mm = f.name.match(/^([가-힣]{2,4})(\d{4})\./); const hits = mm ? CO().dbs.filter(d => d.status !== '삭제' && d.name === mm[1] && d.phone.endsWith(mm[2])) : [];
+      const id = 'F' + uid(''); const img = /\.(png|jpe?g)$/.test(f.name);
+      const rec = { id, kind: img ? '이미지' : '녹취', name: f.name, size: f.size, at: nowStr(), db: '', st: '미연결', after: false, dur: img ? 0 : 150 };
+      if (hits.length === 1) { const d = hits[0]; rec.db = d.id; rec.st = '연결됨'; rec.after = isSupplied(d); d.ev.push(id); f.res = `연결 — ${d.no}${rec.after ? ' (공급 후 추가)' : ''}`; } else f.res = !mm ? '미연결 — 파일명 규칙 아님' : hits.length ? '미연결 — 같은 DB 여러 건' : '미연결 — 맞는 DB 없음';
+      CO().files.unshift(rec);
+    });
+    m.v.result = true; save(); mRefresh();
+  },
+  'fu-close': () => { closeModal(); rerender(); },
+  'fl-link': el => {
+    const f = coFile(el.dataset.id);
+    modal({
+      title: '미연결 증빙 DB 연결', id: 'SUP-16', size: 'lg', v: { q: '', pick: '' },
+      render: m => {
+        const q = m.v.q.replace(/-/g, ''); const list = q ? CO().dbs.filter(d => d.status !== '삭제' && (d.no.includes(q) || d.name.includes(q) || d.phone === q)).slice(0, 20) : [];
+        const pk = list.find(d => d.id === m.v.pick);
+        return `<div class="card p mb12" style="box-shadow:none">${chip(f.kind, 'ln')} <b>${esc(f.name)}</b> <span class="mut">· ${f.at}</span></div>
+          <label class="srch" style="max-width:none">${ic('search')}<input id="lk-q" data-in="lk-q" value="${esc(m.v.q)}" placeholder="DB번호 · 고객명 · 연락처(정확히 일치)"></label>
+          <div class="tbl-wrap mt12" style="max-height:260px"><table class="tb mini"><thead><tr><th></th><th>DB번호</th><th>고객명</th><th>연락처</th><th>상품</th><th>상태</th></tr></thead><tbody>
+          ${list.length ? list.map(d => `<tr class="ck ${m.v.pick === d.id ? 'sel' : ''}" data-a="lk-pick" data-id="${d.id}"><td><input type="radio" ${m.v.pick === d.id ? 'checked' : ''}></td><td>${d.no}</td><td>${esc(d.name)}</td><td>${maskPhone(d.phone)}</td><td>${esc(spProd(d.prod).name)}</td><td>${spDbChip(d.status)}</td></tr>`).join('') : `<tr><td colspan="6"><div class="empty" style="padding:20px">${q ? '찾은 DB가 없습니다' : '찾을 조건을 입력하세요 (예: 김, S-26)'}</div></td></tr>`}</tbody></table></div>
+          ${pk && isSupplied(pk) ? `<div class="fi mt12"><label>정정 사유<span class="q">*</span></label><select class="inp" name="fix"><option value="">선택</option><option>증빙 누락</option><option>파일명 오류</option><option>추가 녹취</option></select><div class="hint">공급 완료 · AS DB에 연결하면 "공급 후 추가"로 표시돼요</div></div>` : ''}`;
+      },
+      foot: `<button class="btn" data-a="m-close">취소</button><button class="btn pri" data-a="lk-ok" data-id="${f.id}">연결</button>`
+    });
+  },
+  'lk-q': el => { const m = topModal(); m.v.q = el.value; mRefresh(); },
+  'lk-pick': el => { topModal().v.pick = el.dataset.id; mRefresh(); },
+  'lk-ok': el => {
+    const m = topModal(); const d = coDb(m.v.pick); if (!d) { err('연결할 DB를 골라 주세요'); return; }
+    const o = fd(); if (isSupplied(d) && !o.fix) { need(o, { fix: '정정 사유' }); return; }
+    const f = coFile(el.dataset.id); f.db = d.id; f.st = '연결됨'; f.after = isSupplied(d); d.ev.push(f.id); d.hist.unshift({ at: nowStr(), what: '증빙 수동 연결' + (o.fix ? ` (${o.fix})` : ''), by: D.me.name });
+    save(); closeModal(); rerender(); toast(`${d.no}에 연결했습니다`);
+  }
+});
+
+/* ---------- SUP-17 구매 요청 · SUP-18 주문 상세 · 19 반려 · 20 입금 확인 ---------- */
+const ordQty = o => o.req.reduce((a, b) => a + b.qty, 0);
+const ordApprQty = o => (o.appr || []).reduce((a, b) => a + b.qty, 0);
+function dueTag(due, st) {
+  if (st !== '신청') return '';
+  const dd = Math.round((parseD(due) - TODAY) / 86400000);
+  return dd < 0 ? chip('지남', 'r') : dd === 0 ? chip('오늘', 'o') : chip('D-' + dd, 'ln');
+}
+function scOrders(openId) {
+  if (openId) onPaint(() => ordModal(openId));
+  return {
+    menu: 'c-orders', t: '구매 요청', s: `${esc(coName())}의 설계사 · 조직이 신청한 주문입니다. 처리는 한 건씩 상세에서 해요.`,
+    b: LIST('c-ord', {
+      rows: CO().orders,
+      cards: ['전체', '신청', '입금 대기', '결제 완료', '반려', '취소', '종료'].map(s => ({ k: s, l: s, fn: s === '전체' ? null : r => r.status === s })), cardDef: '전체',
+      date: { f: 'at', def: 'all' }, search: { ph: '주문번호 · 구매 조직 · 상품', keys: ['id', 'org', r => spProd(r.prod).name] }, defSort: { k: 'at', d: -1 },
+      click: r => `data-a="od-open" data-id="${r.id}"`,
+      cols: [
+        { k: 'at', l: '요청일시', r: r => `${r.at}<div class="mut" style="font-size:11px">${r.id}${r.payDue ? ' · 입금 기한 ' + r.payDue : ''}${r.reqMemo ? ' · ' + esc(r.reqMemo) : ''}</div>` },
+        { k: 'org', l: '구매 조직', r: r => `<b>${esc(r.org)}</b>` }, { k: 'prod', l: '상품', r: r => esc(spProd(r.prod).name) }, { k: 'reg', l: '구매 지역', sort: false, r: r => r.req.map(x => x.r).join(', ') },
+        { k: 'qty', l: '수량', al: 'r', sv: ordQty, r: r => num(ordQty(r)) }, { k: 'amt', l: '금액', al: 'r', sv: r => ordQty(r) * r.price, r: r => won((r.appr ? ordApprQty(r) : ordQty(r)) * r.price) },
+        { k: 'status', l: '상태', r: r => spOrdChip(r.status) }, { k: 'approveDue', l: '승인 기한', r: r => r.status === '신청' ? `${r.approveDue} ${dueTag(r.approveDue, r.status)}` : '<span class="mut">—</span>' }
+      ]
+    })
+  };
+}
+function ordModal(id) {
+  const o = CO().orders.find(x => x.id === id); if (!o) return;
+  const p = spProd(o.prod);
+  modal({
+    title: `주문 상세 — ${o.id}`, id: 'SUP-18', size: 'lg', v: { appr: o.req.map(x => ({ ...x })) },
+    render: m => {
+      let h = `<div class="row mb12">${spOrdChip(o.status)}${o.status === '신청' ? ` <span class="mut">승인 기한 ${o.approveDue}</span> ${dueTag(o.approveDue, o.status)}` : ''}</div>
+        <div class="card p" style="box-shadow:none"><h3>요청 내용</h3>${kv([['구매 조직', `<b>${esc(o.org)}</b>`], ['상품', `${esc(p.name)} <span class="mut">${p.code}</span>`], ['단가(건당)', won(o.price)], ['신청 수량', num(ordQty(o)) + '건 · ' + o.req.map(x => `${x.r} ${x.qty}`).join(' / ')], ['총 금액', `<b>${won(ordQty(o) * o.price)}</b>`], ['요청 메모', esc(o.reqMemo || '—')]])}</div>`;
+      if (o.status === '신청') {
+        const tot = m.v.appr.reduce((a, b) => a + (+b.qty || 0), 0);
+        h += `<div class="card p mt12" style="box-shadow:none"><h3>승인 수량 <span class="mut" style="font-size:12px;font-weight:500">지역마다 0 ~ 신청 수량 · 합계 1 이상 (부분 승인 가능)</span></h3>
+          <table class="tb mini"><thead><tr><th>구매 지역</th><th>신청</th><th>승인</th></tr></thead><tbody>${m.v.appr.map((x, i) => `<tr><td>${x.r}</td><td>${o.req[i].qty}</td><td><input class="inp sm" style="width:100px" type="number" min="0" max="${o.req[i].qty}" id="ap-${i}" data-in="od-q" data-i="${i}" value="${x.qty}"></td></tr>`).join('')}</tbody></table>
+          <div class="row mt8 sb2"><span>승인 합계 <b>${tot}건</b> · 결제 예정 <b>${won(tot * o.price)}</b></span></div>
+          <div class="grid3 mt12">${fi('입금 은행', sel('bank', SP_BANKS, '국민은행'), { req: 1 })}${fi('계좌번호', inp('acct', '123401-04-567890'), { req: 1 })}${fi('예금주', inp('holder', '(주)스마트DB'), { req: 1 })}</div>
+          ${fi('입금 기한', `<input class="inp" type="date" name="payDue" value="${ymd(addD(TODAY, 3)).replace(/\./g, '-')}">`)}</div>`;
+      }
+      if (o.status === '입금 대기') h += `<div class="card p mt12" style="box-shadow:none"><h3>결제 정보</h3>${kv([['승인 수량', o.appr.map(x => `${x.r} ${x.qty}`).join(' / ') + ` (합계 ${ordApprQty(o)}건)`], ['결제 예정 금액', `<b>${won(ordApprQty(o) * o.price)}</b>`], ['입금 계좌', `${o.bank.bank} ${o.bank.acct} (${o.bank.holder})`], ['입금 기한', o.payDue]])}</div>`;
+      if (['결제 완료', '종료'].includes(o.status)) {
+        const L = o.led;
+        h += `<div class="card p mt12" style="box-shadow:none"><h3>수량 원장</h3><div class="stat">${[['구매 확정', L.confirmed], ['최초 공급 완료', L.firstDone], ['AS 대체 확정', L.asConfirmed], ['AS 대체 공급', L.asDone], ['남은 공급', L.confirmed - L.firstDone + L.asConfirmed - L.asDone]].map(([l, v]) => `<div class="s"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+          ${o.payInfo ? `<div class="mt12 tx2" style="font-size:12.5px">입금 확인: ${o.payInfo.date} · 입금자 ${esc(o.payInfo.payer || '—')} · 확인자 ${esc(o.payInfo.by)} (${o.payInfo.at})</div>` : ''}</div>`;
+      }
+      if (o.status === '반려' && o.rejReason) h += `<div class="note r mt12">반려 — ${o.rejReason.kind}: ${esc(o.rejReason.detail)}</div>`;
+      h += `<div class="card p mt12" style="box-shadow:none"><h3>변경 이력</h3>${o.hist.slice().reverse().map(x => `<div class="row" style="padding:3px 0;font-size:12.5px"><span class="mut">${x.at}</span> ${esc(x.what)} <span class="mut">· ${esc(x.by)}</span></div>`).join('')}</div>`;
+      return h;
+    },
+    foot: o.status === '신청' ? `<button class="btn l dan" data-a="od-rej" data-id="${o.id}">반려</button><button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="od-appr" data-id="${o.id}">승인</button>`
+      : o.status === '입금 대기' ? `<button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="od-pay" data-id="${o.id}">입금 확인</button>`
+        : o.status === '결제 완료' ? `<button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="od-supply" data-id="${o.id}">공급 대상 지정 ›</button>` : `<button class="btn pri" data-a="m-close">닫기</button>`
+  });
+}
+Object.assign(ACT, {
+  'od-open': el => ordModal(el.dataset.id),
+  'od-q': el => { const m = topModal(); m.v.appr[+el.dataset.i].qty = el.value; const keep = fd(); mRefresh(); Object.entries(keep).forEach(([k, v]) => { const i = $(`.md [name="${k}"]`); if (i) i.value = v; }); },
+  'od-appr': el => {
+    const m = topModal(), o = CO().orders.find(x => x.id === el.dataset.id), f = fd();
+    const ap = m.v.appr.map((x, i) => ({ r: x.r, qty: Math.max(0, Math.min(o.req[i].qty, Math.floor(+x.qty || 0))) })); const tot = ap.reduce((a, b) => a + b.qty, 0);
+    if (tot < 1) { err('승인 합계는 1건 이상이어야 해요 (전부 안 되면 반려)'); return; }
+    if (!need(f, { bank: '입금 은행', acct: '계좌번호', holder: '예금주' })) return;
+    Object.assign(o, { appr: ap, status: '입금 대기', bank: { bank: f.bank, acct: f.acct, holder: f.holder }, payDue: f.payDue ? f.payDue.replace(/-/g, '.') : ymd(addD(TODAY, 3)) });
+    o.led.confirmed = tot; o.hist.push({ at: nowStr(), what: `승인 (${tot}건${tot < ordQty(o) ? ' · 부분 승인' : ''})`, by: D.me.name });
+    save(); closeModal(); rerender(); toast(`승인했습니다 — 구매자에게 입금 안내가 갑니다`, { next: { l: '입금 대기 보기', to: 'c-orders' } });
+  },
+  'od-rej': el => modal({
+    title: '구매 요청 반려', id: 'SUP-19', size: 'sm',
+    body: `${fi('반려 사유', sel('kind', [['', '선택'], ...SP_REJ.map(x => [x, x])]), { req: 1 })}${fi('상세 사유', ta('detail', '', '구매자 화면에 그대로 보여요'), { req: 1 })}<div class="note g">수량만 줄이려면 반려 대신 부분 승인을 쓰세요.</div>`,
+    foot: `<button class="btn" data-a="m-close">취소</button><button class="btn dan f" data-a="od-rej-ok" data-id="${el.dataset.id}">반려</button>`
+  }),
+  'od-rej-ok': el => { const f = fd(); if (!need(f, { kind: '반려 사유', detail: '상세 사유' })) return; const o = CO().orders.find(x => x.id === el.dataset.id); o.status = '반려'; o.rejReason = { kind: f.kind, detail: f.detail }; o.hist.push({ at: nowStr(), what: `반려 — ${f.kind}`, by: D.me.name }); save(); closeModal(true); rerender(); toast('반려했습니다 — 구매자 화면에 "반려" + 사유가 표시돼요'); },
+  'od-pay': el => {
+    const o = CO().orders.find(x => x.id === el.dataset.id);
+    modal({
+      title: '입금 확인', id: 'SUP-20', size: 'sm',
+      body: `<div class="card p mb12" style="box-shadow:none">${kv([['결제 예정 금액', `<b>${won(ordApprQty(o) * o.price)}</b>`], ['계산', `${ordApprQty(o)}건 × ${won(o.price)}`], ['입금 기한', o.payDue]])}</div>
+        ${fi('입금일', `<input class="inp" type="date" name="date" value="${ymd(TODAY).replace(/\./g, '-')}">`)}${fi('입금자명', inp('payer', '', '선택'))}${fi('메모', inp('memo', '', '선택'))}
+        <div class="note g">PG 결제 연동 없이 직접 확인하는 방식이에요. 금액은 결제 예정 금액으로 기록되고, 확인자 · 시각이 주문 이력에 남습니다.</div>`,
+      foot: `<button class="btn l dan" data-a="od-pay-x" data-id="${o.id}">취소(미입금)</button><button class="btn" data-a="m-close">닫기</button><button class="btn pri" data-a="od-pay-ok" data-id="${o.id}">입금 완료</button>`
+    });
+  },
+  'od-pay-ok': el => { const f = fd(); const o = CO().orders.find(x => x.id === el.dataset.id); o.status = '결제 완료'; o.payInfo = { date: (f.date || '').replace(/-/g, '.'), payer: f.payer, memo: f.memo, by: D.me.name, at: nowStr() }; o.hist.push({ at: nowStr(), what: '입금 확인 → 결제 완료', by: D.me.name }); save(); closeModal(true); rerender(); toast('결제 완료 — 공급 필요수량에 추가됐습니다', { next: { l: '공급 대상 지정', to: 'c-assign/' + o.id } }); },
+  'od-pay-x': el => confirmBox({ title: '취소(미입금)', msg: '입금이 없어 주문을 취소합니다. 구매자에게 알림은 가지 않아요.', danger: true, ok: '주문 취소', onOk: () => { const o = CO().orders.find(x => x.id === el.dataset.id); o.status = '취소'; o.hist.push({ at: nowStr(), what: '취소 (미입금)', by: D.me.name }); save(); closeModal(true); rerender(); } }),
+  'od-supply': el => { closeModal(true); go('c-assign/' + el.dataset.id); }
+});
+
+/* ---------- SUP-22 공급 필요수량 · SUP-23 공급 대상 지정 ---------- */
+function scSupply() {
+  const showAll = UI.tmp.supAll;
+  const rows = CO().orders.filter(o => o.status === '결제 완료' || (showAll && o.status === '종료')).map(o => { const L = o.led; return { ...o, first: L.confirmed - L.firstDone, asr: L.asConfirmed - L.asDone, remain: L.confirmed - L.firstDone + L.asConfirmed - L.asDone }; }).filter(r => showAll || r.remain > 0);
+  return {
+    t: '공급 관리 — 공급 필요수량', s: '"결제 완료" 주문만 공급 대상입니다. 남은 공급 = 최초 공급 잔여 + AS 대체 잔여.',
+    b: `<div class="stat mb12">${[['공급 대상 주문', rows.filter(r => r.remain > 0).length], ['최초 공급 잔여', rows.reduce((a, r) => a + r.first, 0)], ['AS 대체 잔여', rows.reduce((a, r) => a + r.asr, 0)], ['남은 공급 합계', rows.reduce((a, r) => a + r.remain, 0)]].map(([l, v]) => `<div class="s"><div class="l">${l}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+    ${LIST('c-sup', {
+      rows, defSort: { k: 'at', d: 1 },
+      search: { ph: '공급 대상 · 상품 · 지역 · 주문번호', keys: ['org', 'id', r => spProd(r.prod).name, r => r.req.map(x => x.r).join(' ')] },
+      tools: `<label class="chk" style="align-self:center"><input type="checkbox" data-ch="sp-all" ${showAll ? 'checked' : ''}> 공급 완료도 보기</label>`,
+      cols: [
+        { k: 'org', l: '공급 대상', r: r => `<b>${esc(r.org)}</b>` }, { k: 'id', l: '주문번호', r: r => `<a data-a="od-open" data-id="${r.id}">${r.id}</a>` }, { k: 'prod', l: '상품', r: r => esc(spProd(r.prod).name) },
+        { k: 'reg', l: '지역', sort: false, r: r => (r.appr || r.req).map(x => `${x.r} ${x.qty}`).join(' / ') },
+        { k: 'cf', l: '구매 확정', al: 'r', sv: r => r.led.confirmed, r: r => r.led.confirmed }, { k: 'fd', l: '최초 공급', al: 'r', sv: r => r.led.firstDone, r: r => r.led.firstDone },
+        { k: 'first', l: '최초 잔여', al: 'r' }, { k: 'asr', l: 'AS 대체 잔여', al: 'r', r: r => r.asr ? `<b class="pri">${r.asr}</b>` : '0' }, { k: 'remain', l: '남은 공급', al: 'r', r: r => `<b>${r.remain}</b>` },
+        { k: 'at', l: '주문일시', r: r => `<span class="mut">${r.at}</span>` },
+        { k: 'a', l: '', sort: false, r: r => r.remain > 0 ? btn('공급 대상 지정', 'go', `data-to="c-assign/${r.id}"`, 'xs pri') : chip('공급 완료', 'g') }
+      ]
+    })}`
+  };
+}
+ACT['sp-all'] = el => { UI.tmp.supAll = el.checked; rerender(); };
+function scAssign(oid) {
+  const o = CO().orders.find(x => x.id === oid); if (!o) return { t: '없는 주문' };
+  const p = spProd(o.prod); const L = o.led; const first = L.confirmed - L.firstDone, asr = L.asConfirmed - L.asDone;
+  const regs = (o.appr || o.req).flatMap(x => SP_RGROUPS[x.r] || [x.r]);
+  const cand = CO().dbs.filter(d => d.prod === o.prod && d.status === '공급 가능' && regs.includes(d.region));
+  const k = 'as-' + oid; UI.tmp[k] = UI.tmp[k] || { kind: first > 0 ? '최초' : 'AS 대체', sel: [] };
+  const st = UI.tmp[k]; const limit = st.kind === '최초' ? first : asr;
+  return {
+    menu: 'c-supply', crumb: [coName() + ' 공급 Portal', '공급 관리', '공급 대상 지정'],
+    t: `공급 대상 지정 — ${o.id}`, s: `${esc(o.org)}에 공급할 DB를 고릅니다. 같은 상품 · 구매 지역의 "공급 가능" DB만 보여요.`,
+    a: btn(`${ic('back')} 공급 필요수량`, 'go', 'data-to="c-supply"'),
+    b: `<div class="grid2" style="grid-template-columns:1fr 2fr;align-items:start"><div class="card p"><h3>주문</h3>${kv([['공급 대상', `<b>${esc(o.org)}</b>`], ['상품', esc(p.name)], ['구매 지역', (o.appr || o.req).map(x => `${x.r} ${x.qty}`).join(' / ')], ['최초 잔여', `<b>${first}</b>`], ['AS 대체 잔여', `<b>${asr}</b>`]])}
+      <div class="fi mt16"><label>공급 구분</label><div class="seg">${['최초', 'AS 대체'].map(v => `<button class="${st.kind === v ? 'on' : ''}" data-a="sa-kind" data-k="${k}" data-v="${v}" ${(v === '최초' ? first : asr) ? '' : 'disabled'}>${v} 공급</button>`).join('')}</div></div>
+      <div class="note ${st.sel.length > limit ? 'r' : ''}">선택 <b>${st.sel.length}</b> / 최대 ${limit}건</div>
+      <button class="btn pri mt12" style="width:100%" data-a="sa-ok" data-k="${k}" data-id="${o.id}" ${st.sel.length ? '' : 'disabled'}>${st.sel.length}건 공급</button></div>
+      <div><div class="fr"><b>공급 가능 DB ${cand.length}건</b><span class="tools">${btn(`앞에서 ${Math.min(limit, cand.length)}건 자동 선택`, 'sa-auto', `data-k="${k}" data-n="${Math.min(limit, cand.length)}" data-o="${oid}"`, 'sm out')}${btn('선택 해제', 'sa-clr', `data-k="${k}"`, 'sm')}</span></div>
+      <div class="tbl-wrap" style="max-height:520px"><table class="tb mini"><thead><tr><th class="cb"></th><th>DB번호</th><th>등록일시</th><th>지역</th><th>고객명</th><th>연락처</th><th>증빙</th></tr></thead><tbody>
+      ${cand.length ? cand.map(d => `<tr class="ck ${st.sel.includes(d.id) ? 'sel' : ''}" data-a="sa-pick" data-k="${k}" data-id="${d.id}"><td class="cb"><input type="checkbox" ${st.sel.includes(d.id) ? 'checked' : ''}></td><td>${d.no}</td><td class="mut">${d.regAt}</td><td>${d.region}</td><td>${esc(maskName(d.name))}</td><td>${maskPhone(d.phone)}</td><td>${d.ev.length ? chip(d.ev.length + '건', 't') : chip('미등록', 'o')}</td></tr>`).join('') : '<tr><td colspan="7"><div class="empty">공급 가능한 DB가 없습니다. DB를 먼저 등록하세요.</div></td></tr>'}</tbody></table></div></div></div>`
+  };
+}
+Object.assign(ACT, {
+  'sa-kind': el => { UI.tmp[el.dataset.k] = { kind: el.dataset.v, sel: [] }; rerender(); },
+  'sa-pick': el => { const s = UI.tmp[el.dataset.k]; s.sel = s.sel.includes(el.dataset.id) ? s.sel.filter(x => x !== el.dataset.id) : [...s.sel, el.dataset.id]; rerender(); },
+  'sa-clr': el => { UI.tmp[el.dataset.k].sel = []; rerender(); },
+  'sa-auto': el => { const o = CO().orders.find(x => x.id === el.dataset.o); const regs = (o.appr || o.req).flatMap(x => SP_RGROUPS[x.r] || [x.r]); UI.tmp[el.dataset.k].sel = CO().dbs.filter(d => d.prod === o.prod && d.status === '공급 가능' && regs.includes(d.region)).slice(0, +el.dataset.n).map(d => d.id); rerender(); },
+  'sa-ok': el => {
+    const s = UI.tmp[el.dataset.k], o = CO().orders.find(x => x.id === el.dataset.id); const L = o.led; const limit = s.kind === '최초' ? L.confirmed - L.firstDone : L.asConfirmed - L.asDone;
+    if (s.sel.length > limit) { err(`남은 수량(${limit}건)보다 많이 골랐어요`); return; }
+    confirmBox({
+      title: '공급 확정', msg: `${o.org}에 ${s.sel.length}건을 ${s.kind} 공급합니다.\n공급한 DB는 상태가 "공급 완료"로 바뀌고 받은 쪽 DB 목록에 들어가요.`, ok: '공급', onOk: () => {
+        s.sel.forEach(id => { const d = coDb(id); d.status = '공급 완료'; d.supplyTo = o.org; d.supplyAt = todayStr(); d.hist.unshift({ at: nowStr(), what: `${s.kind} 공급 → ${o.org} (${o.id})`, by: D.me.name }); });
+        if (s.kind === '최초') L.firstDone += s.sel.length; else L.asDone += s.sel.length;
+        o.hist.push({ at: nowStr(), what: `${s.kind} 공급 ${s.sel.length}건`, by: D.me.name });
+        if (L.confirmed - L.firstDone + L.asConfirmed - L.asDone === 0) { o.status = '종료'; o.hist.push({ at: nowStr(), what: '공급 완료 → 종료', by: '시스템' }); }
+        const n = s.sel.length; delete UI.tmp[el.dataset.k]; save(); toast(`${n}건 공급했습니다`, { next: { l: '공급 필요수량', to: 'c-supply' } }); rerender();
+      }
+    });
+  }
+});
+
+/* ---------- SUP-24 AS 심사 대기 목록 · SUP-25 심사 · 처리 ---------- */
+function scAs(openId) {
+  if (openId) onPaint(() => asModal(openId));
+  const rows = CO().asr.map(a => { const d = coDb(a.db) || {}; return { ...a, name: d.name, prod: d.prod }; });
+  return {
+    menu: 'c-as', t: 'AS 심사', s: '받은 AS 신청을 상품 AS 조건 기준으로 심사합니다. 처리는 심사 대기에서만 해요.',
+    b: LIST('c-asl', {
+      rows, cards: [{ k: '심사 대기', l: '심사 대기', fn: r => r.status === '심사 대기' }, { k: '승인', l: '승인', fn: r => r.status === '승인' }, { k: '반려', l: '반려', fn: r => r.status === '반려' }],
+      filters: [{ k: 'prod', l: '상품', opts: D.products.filter(p => p.status !== '준비중').map(p => [p.code, p.name]) }, { k: 'reason', l: '사유', opts: SP_ASR }],
+      search: { ph: 'DB번호 · 고객명', keys: ['db', 'name'] }, defSort: { k: 'at', d: 1 },
+      click: r => `data-a="asv-open" data-id="${r.id}"`,
+      cols: [
+        { k: 'db', l: 'DB번호', sort: false }, { k: 'name', l: '고객명', sort: false, r: r => esc(maskName(r.name)) }, { k: 'prod', l: '상품', sort: false, r: r => esc(spProd(r.prod).name) },
+        { k: 'reason', l: 'AS 사유', sort: false }, { k: 'org', l: '신청 회사', sort: false, r: r => esc(r.org) }, { k: 'at', l: '신청일', sort: false, r: r => r.at.slice(0, 10) },
+        { k: 'round', l: '차수', sort: false, al: 'c', r: r => r.round > 1 ? chip(r.round + '차 (재신청)', 'o') : '1차' }, { k: 'files', l: '증빙', sort: false, al: 'c' },
+        { k: 'status', l: '상태', sort: false, r: r => chip(r.status, r.status === '심사 대기' ? 'o' : r.status === '승인' ? 'g' : 'r') }
+      ]
+    }) + `<div class="note g mt12">최신 차수만 · 신청 오래된 순으로 고정되어 있어요.</div>`
+  };
+}
+function asModal(id) {
+  const a = CO().asr.find(x => x.id === id); if (!a) return; const d = coDb(a.db); const p = spProd(d.prod);
+  const due = d.supplyAt ? ymd(addD(parseD(d.supplyAt), p.asDays || 7)) : '—';
+  const fileRow = (n, i) => `<div class="row" style="padding:5px 0">${chip(i % 2 ? '이미지' : '녹취', i % 2 ? 'b' : 't')}<span style="flex:1;font-size:12.5px">AS증빙_${a.db}_${i + 1}.${i % 2 ? 'jpg' : 'm4a'}</span>${i % 2 ? btn('크게 보기', 'as-img', `data-n="AS증빙_${a.db}_${i + 1}.jpg"`, 'xs') : btn(`${ic('play')} 재생`, 'as-play', `data-n="AS증빙_${a.db}_${i + 1}.m4a"`, 'xs')}${btn(ic('down'), 'as-dl', `data-n="AS증빙_${a.db}_${i + 1}"`, 'xs')}</div>`;
+  modal({
+    title: `AS 심사 — ${a.db}`, id: 'SUP-25', size: 'lg',
+    body: `<div class="row mb12">${chip(a.status, a.status === '심사 대기' ? 'o' : a.status === '승인' ? 'g' : 'r')} ${a.round > 1 ? chip(a.round + '차 재신청', 'o') : ''} <span class="mut">${esc(maskName(d.name))} · ${esc(p.name)}</span></div>
+      <div class="card p" style="box-shadow:none"><h3>최신 신청 (${a.round}차)</h3>${kv([['AS 사유', `<b>${esc(a.reason)}</b>`], ['공급일', d.supplyAt || '—'], ['AS 기간', `${p.asBase || '배분일'} 기준 ${p.asDays || 7}일 · 마감 ${due}`], ['인정 사유', (p.asReasons || []).join(', ')], ['신청 회사', esc(a.org)], ['설명', esc(a.desc)]])}
+      <div class="mt12"><b style="font-size:12.5px">증빙 파일 ${a.files}건</b>${Array.from({ length: a.files }, fileRow).join('')}<div id="as-player"></div></div>
+      ${a.status === '심사 대기' ? fi('처리 의견', ta('opinion', '', '승인 · 반려 사유 (반려 시 필수)')) : `<div class="note ${a.status === '승인' ? '' : 'r'} mt12">처리 결과: ${a.status} — ${esc(a.opinion)}</div>`}</div>
+      ${a.prev.map(pv => `<div class="card p mt12" style="box-shadow:none;background:#FAFBFC"><h3 class="mut">${pv.round}차 기록 (조회만)</h3>${kv([['신청', pv.at], ['사유', esc(pv.reason)], ['설명', esc(pv.desc)], ['증빙', pv.files + '건'], ['결과', `${chip(pv.result, 'r')} ${esc(pv.opinion)} · ${esc(pv.by)}`]])}</div>`).join('')}
+      <div class="note g mt12">승인하면 기존 DB는 AS 처리되고, 이 신청 전용 AS 대체 남은 수량이 +1 됩니다. 대체 DB는 공급 대상 지정에서 "AS 대체"로 공급해요 (자동 매칭 없음).</div>`,
+    foot: a.status === '심사 대기' ? `<button class="btn" data-a="m-close">닫기</button><button class="btn dan f" data-a="asv-do" data-id="${a.id}" data-v="반려">반려</button><button class="btn pri" data-a="asv-do" data-id="${a.id}" data-v="승인">승인</button>` : `<button class="btn pri" data-a="m-close">닫기</button>`
+  });
+}
+Object.assign(ACT, {
+  'asv-open': el => asModal(el.dataset.id),
+  'as-play': el => evPlayer({ name: el.dataset.n, dur: 75 }, $('#as-player')),
+  'as-img': el => modal({ title: esc(el.dataset.n), id: 'SUP-13', size: 'lg', body: `<div class="img-ph" style="height:420px">${ic('img')} AS 증빙 이미지 (데모)</div>`, foot: `<button class="btn pri" data-a="m-close">닫기</button>` }),
+  'as-dl': el => fakeDownload(el.dataset.n + '.dat', 'AS 증빙 (데모)'),
+  'asv-do': el => {
+    const a = CO().asr.find(x => x.id === el.dataset.id), v = el.dataset.v, f = fd();
+    if (v === '반려' && !f.opinion) { need(f, { opinion: '처리 의견' }); return; }
+    a.status = v; a.opinion = f.opinion || (v === '승인' ? '증빙 확인 — 승인' : ''); const d = coDb(a.db);
+    if (v === '승인') {
+      d.status = 'AS 처리'; d.hist.unshift({ at: nowStr(), what: `AS 승인 (${a.reason})`, by: D.me.name });
+      const o = CO().orders.find(x => x.org === a.org && x.prod === d.prod && ['결제 완료', '종료'].includes(x.status));
+      if (o) { o.led.asConfirmed++; if (o.status === '종료') { o.status = '결제 완료'; } o.hist.push({ at: nowStr(), what: `AS 대체 확정 +1 (${a.db})`, by: D.me.name }); }
+    } else d.hist.unshift({ at: nowStr(), what: `AS 반려 — ${f.opinion}`, by: D.me.name });
+    save(); closeModal(); rerender(); toast(v === '승인' ? 'AS 승인 — AS 대체 남은 수량 +1' : 'AS를 반려했습니다', v === '승인' ? { next: { l: '공급 필요수량', to: 'c-supply' } } : {});
+  }
+});
+
+/* =========================================================
+   공급업체 Portal — 메뉴 · 라우트 · 시작 (sup_app.js)
+   ========================================================= */
+const inCo = () => SES.co && SES.coExp > Date.now() && D.co[SES.co] && curRoute().name.startsWith('c-');
+const coGuard = fn => (...a) => inCo() ? fn(...a) : {
+  t: '회사 접속이 없습니다', s: '회사별 Portal은 통합 Portal 공급 회사에서 휴대폰 인증을 하고 들어옵니다.',
+  b: `<div class="card p" style="max-width:560px"><div class="note o mb12">접속이 끝났거나(90분) 아직 들어오지 않았어요.</div>${btn('공급 회사 목록으로', 'co-exit-go', '', 'pri')}</div>`
+};
+ACT['co-exit-go'] = () => { SES.co = null; go('companies'); };
+ACT['co-exit'] = () => confirmBox({ title: '나가기', msg: `${coName()} 접속을 끊고 통합 Portal로 돌아갑니다.`, ok: '나가기', onOk: () => { SES.co = null; toast('회사 접속을 끊었습니다'); go('companies'); } });
+ACT['noti-open'] = el => { const n = D.notis.find(x => x.id === el.dataset.id); n.read = true; save(); UI.drop = null; if (n.co) { rerender(); spEnter(n.co, n.go); } else go(n.go); };
+
+boot({
+  key: 'sup', ver: 4, title: 'DBGA · 공급업체 Portal',
+  seed: spSeed,
+  me: () => ({ name: D.me.name, role: D.me.company + ' · 공급업체' }),
+  home: () => 'me', afterLogin: () => D.me.setup ? 'me' : 'setup',
+  portalName: () => inCo() ? '회사별 공급 Portal' : '공급업체 통합 Portal',
+  headerExtra: () => inCo() ? `<span class="pill co">${ic('bld')} ${esc(coName())}</span><span class="mut" style="font-size:12px">${Math.max(0, Math.round((SES.coExp - Date.now()) / 60000))}분 남음</span>` : '',
+  headerRight: () => inCo() ? `${btn(`${ic('back')} 통합 Portal`, 'go', 'data-to="companies"', 'sm')}${btn(`${ic('out')} 나가기`, 'co-exit', '', 'sm dan')}` : (SES.co ? '' : ''),
+  notis: () => D.notis,
+  loginView: () => LOGIN({ title: '공급업체 통합 Portal 로그인', desc: '공급업체 로그인은 이곳 한 곳입니다. 회사별 Portal은 로그인 뒤 공급 회사에서 휴대폰 인증을 하고 들어가요.', idPh: 'smartdb', phone: maskPhone(D.me.phone), autoSend: false, contact: '통합 전산관리자', footer: '계정은 통합 전산관리자가 발급합니다 · 처음에는 안내받은 임시 비밀번호로 로그인' }),
+  menus: () => inCo() ? [
+    { label: '첫 화면', ic: 'home', r: 'c-home', items: [] },
+    { label: 'DB 관리', ic: 'db', items: [{ r: 'c-db', label: 'DB 목록', alias: ['c-db-detail'] }] },
+    { label: '녹취 · 증빙', ic: 'mic', items: [{ r: 'c-files', label: '녹취 · 증빙 목록' }] },
+    { label: '구매 요청', ic: 'cart', items: [{ r: 'c-orders', label: '구매 요청 목록', alias: ['c-order'] }] },
+    { label: '공급 관리', ic: 'truck', items: [{ r: 'c-supply', label: '공급 필요수량', alias: ['c-assign'] }] },
+    { label: 'AS 심사', ic: 'shield', items: [{ r: 'c-as', label: '대기 목록', alias: ['c-as-review'] }] }
+  ] : [
+    { label: '내 정보', ic: 'user', items: [{ r: 'me', label: '내 정보', alias: ['setup'] }, { r: 'pw', label: '비밀번호 변경' }] },
+    { label: '상품', ic: 'box', items: [{ r: 'products', label: '상품 목록', alias: ['product-edit'] }, { r: 'product-new', label: '상품 등록' }] },
+    { label: '알림', ic: 'bell', items: [{ r: 'alert-ord', label: '구매 알림' }, { r: 'alert-as', label: 'AS 알림' }] },
+    { label: '공급 회사', ic: 'bld', items: [{ r: 'companies', label: '공급 회사 목록' }] },
+    { label: '계약 관리', ic: 'file', items: [{ r: 'contracts', label: '계약 목록', alias: ['contract'] }] }
+  ],
+  userMenu: () => [{ l: '내 정보', to: 'me', ic: 'user' }, { l: '비밀번호 변경', to: 'pw', ic: 'key' }, { l: '첫 로그인 설정 화면 (데모)', to: 'setup', ic: 'gear' }],
+  routes: {
+    setup: spSetup, me: spMe, pw: () => pwPage('me'), products: spProducts, 'product-new': () => spProductForm(), 'product-edit': id => spProductForm(id),
+    'alert-ord': () => spAlerts('ord'), 'alert-as': () => spAlerts('as'), companies: spCompanies, contracts: spContracts, contract: spContract,
+    'c-home': coGuard(scHome), 'c-db': coGuard(scDb), 'c-db-detail': coGuard(scDbDetail), 'c-files': coGuard(scFiles),
+    'c-orders': coGuard(() => scOrders()), 'c-order': coGuard(id => scOrders(id)), 'c-supply': coGuard(scSupply), 'c-assign': coGuard(scAssign),
+    'c-as': coGuard(() => scAs()), 'c-as-review': coGuard(id => scAs(id))
+  }
+});
+
+</script></body></html>
